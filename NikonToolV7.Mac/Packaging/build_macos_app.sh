@@ -42,19 +42,25 @@ dotnet publish "$PROJECT_DIR/NikonToolV7.Mac.csproj" \
   -p:DebugSymbols=false \
   -o "$PUBLISH_DIR"
 
-echo "[2/6] Tạo cấu trúc gói ${APP_NAME}.app..."
+echo "[2/6] Tạo cấu trúc gói ${APP_NAME}.app (chuẩn Apple TN2206)..."
 cp -R "$PUBLISH_DIR/." "$APP_BUNDLE/Contents/MacOS/"
 cp "$SCRIPT_DIR/Info.plist" "$APP_BUNDLE/Contents/Info.plist"
-chmod 755 "$APP_BUNDLE/Contents/MacOS/$EXEC_NAME"
-find "$APP_BUNDLE/Contents/MacOS" -type f \( -name "*.dylib" -o -name "*.so" \) -exec chmod 755 {} \;
 
-# Copy tài nguyên vào Contents/Resources
+# Di chuyển toàn bộ thư mục dữ liệu (hinh, web_chon_anh, onnx) sang Contents/Resources để Apple codesign không báo lỗi
+rm -rf "$APP_BUNDLE/Contents/MacOS/hinh" "$APP_BUNDLE/Contents/MacOS/web_chon_anh"
 if [ -d "$REPO_ROOT/hinh" ]; then
   cp -R "$REPO_ROOT/hinh" "$APP_BUNDLE/Contents/Resources/hinh"
 fi
 if [ -d "$REPO_ROOT/web_chon_anh" ]; then
   cp -R "$REPO_ROOT/web_chon_anh" "$APP_BUNDLE/Contents/Resources/web_chon_anh"
 fi
+if [ -d "$APP_BUNDLE/Contents/MacOS/onnx" ]; then
+  mv "$APP_BUNDLE/Contents/MacOS/onnx" "$APP_BUNDLE/Contents/Resources/onnx"
+  ln -s "../Resources/onnx" "$APP_BUNDLE/Contents/MacOS/onnx"
+fi
+
+chmod 755 "$APP_BUNDLE/Contents/MacOS/$EXEC_NAME"
+find "$APP_BUNDLE/Contents/MacOS" -maxdepth 1 -type f \( -name "*.dylib" -o -name "*.so" -o -name "createdump" \) -exec chmod 755 {} \;
 
 echo "[3/6] Tạo biểu tượng macOS chuẩn Retina (AppIcon.icns)..."
 LOGO_PNG="$REPO_ROOT/hinh/logo_circle.png"
@@ -92,8 +98,8 @@ else
   echo "  -> Ký Ad-hoc toàn bộ thư viện .dylib & file thực thi..."
 fi
 
-# Ký từng thư viện .dylib / .so / .dll / createdump trong Contents/MacOS trước, rồi ký file chạy chính, cuối cùng ký gói .app
-find "$APP_BUNDLE" -type f \( -name "*.dylib" -o -name "*.so" -o -name "*.dll" -o -name "createdump" \) -print0 | while IFS= read -r -d '' lib; do
+# Ký toàn bộ tệp trong Contents/MacOS trước, sau đó ký file thực thi chính, cuối cùng ký gói .app
+find "$APP_BUNDLE/Contents/MacOS" -maxdepth 1 -type f ! -name "$EXEC_NAME" -print0 | while IFS= read -r -d '' lib; do
   codesign "${SIGN_FLAGS[@]}" "$lib"
 done
 codesign "${SIGN_FLAGS[@]}" "$APP_BUNDLE/Contents/MacOS/$EXEC_NAME"
