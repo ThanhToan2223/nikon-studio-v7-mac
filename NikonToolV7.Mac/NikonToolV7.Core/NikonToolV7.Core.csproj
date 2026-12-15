@@ -18,6 +18,9 @@
   </ItemGroup>
 
   <!-- Intel Mac (osx-x64): OnnxRuntime 1.22.1 includes native runtimes/osx-x64/native/libonnxruntime.dylib -->
+  <PropertyGroup Condition="'$(TargetMacArch)' == 'osx-x64' Or '$(RuntimeIdentifier)' == 'osx-x64'">
+    <DefineConstants>$(DefineConstants);FACEAISHARP_0_5</DefineConstants>
+  </PropertyGroup>
   <ItemGroup Condition="'$(TargetMacArch)' == 'osx-x64' Or '$(RuntimeIdentifier)' == 'osx-x64'">
     <PackageReference Include="FaceAiSharp.Bundle" Version="0.5.23" />
     <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.22.1" />

@@ -173,10 +173,20 @@ namespace AIPhotoManagerPro.Services
 
                 try
                 {
+#if FACEAISHARP_0_5
+                    _faceDetector ??= new ScrfdDetector(
+                        new Microsoft.Extensions.Caching.Memory.MemoryCache(new Microsoft.Extensions.Caching.Memory.MemoryCacheOptions()),
+                        new ScrfdDetectorOptions
+                        {
+                            ModelPath = ResolveOnnxModelPath("scrfd_2.5g_kps.onnx")
+                        },
+                        null);
+#else
                     _faceDetector ??= new ScrfdDetector(new ScrfdDetectorOptions
                     {
                         ModelPath = ResolveOnnxModelPath("scrfd_2.5g_kps.onnx")
                     });
+#endif
                     _eyeDetector ??= new OpenVinoOpenClosedEye0001(new OpenVinoOpenClosedEye0001Options
                     {
                         ModelPath = ResolveOnnxModelPath("open_closed_eye.onnx")
