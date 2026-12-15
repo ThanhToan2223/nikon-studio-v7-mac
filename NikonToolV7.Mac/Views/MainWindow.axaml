@@ -1,0 +1,607 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AIPhotoManagerPro.Views.MainWindow"
+        Title="Nikon Studio Tool v7.0 for macOS — Quản Lý Ảnh RAW &amp; JPG"
+        Width="1340" Height="840"
+        MinWidth="1080" MinHeight="680"
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
+        DragDrop.AllowDrop="True"
+        Background="#1C1C1E">
+
+  <NativeMenu.Menu>
+    <NativeMenu>
+      <NativeMenuItem Header="Tệp">
+        <NativeMenu>
+          <NativeMenuItem Header="Mở thư mục ảnh..." Gesture="Meta+O" Click="NativeMenu_PickFolder_Click"/>
+          <NativeMenuItem Header="Mở trong Finder" Click="NativeMenu_OpenFinder_Click"/>
+          <NativeMenuItem Header="Làm mới danh sách" Gesture="Meta+R" Click="NativeMenu_Refresh_Click"/>
+        </NativeMenu>
+      </NativeMenuItem>
+      <NativeMenuItem Header="Công cụ">
+        <NativeMenu>
+          <NativeMenuItem Header="Lọc RAW + JPG" Click="NativeMenu_ManualSort_Click"/>
+          <NativeMenuItem Header="Tìm ảnh trùng lặp" Click="NativeMenu_Duplicate_Click"/>
+          <NativeMenuItem Header="Lọc Nét &amp; Khuôn mặt AI" Click="NativeMenu_SmartAi_Click"/>
+          <NativeMenuItem Header="Web chọn ảnh khách hàng" Click="NativeMenu_ClientWeb_Click"/>
+          <NativeMenuItemSeparator/>
+          <NativeMenuItem Header="Cài đặt hệ thống..." Gesture="Meta+OemComma" Click="NativeMenu_Settings_Click"/>
+        </NativeMenu>
+      </NativeMenuItem>
+      <NativeMenuItem Header="Hỗ trợ">
+        <NativeMenu>
+          <NativeMenuItem Header="Liên hệ hỗ trợ kỹ thuật 24/7" Click="NativeMenu_Support_Click"/>
+        </NativeMenu>
+      </NativeMenuItem>
+    </NativeMenu>
+  </NativeMenu.Menu>
+
+  <Grid RowDefinitions="Auto,38,*,26">
+    <!-- ==================== 1. TOP COMMAND TOOLBAR (Exact Windows MainWindow) ==================== -->
+    <Border Grid.Row="0" MinHeight="40" Background="#252526" BorderBrush="#3E3E42" BorderThickness="0,0,0,1" Padding="8,3">
+      <Grid ColumnDefinitions="*,Auto">
+        <WrapPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+          <!-- Brand identity (macOS Edition) -->
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="6" Margin="4,0,10,0">
+            <PathIcon Data="{StaticResource IconApple}" Width="13" Height="13" Foreground="#EBEBF0" VerticalAlignment="Center"/>
+            <TextBlock Text="NIKON STUDIO" FontSize="13" FontWeight="Bold" Foreground="#E6B44C" VerticalAlignment="Center"/>
+            <Border Background="#1B2A40" BorderBrush="#2D4A73" BorderThickness="1" CornerRadius="8" Padding="6,1" VerticalAlignment="Center">
+              <TextBlock Text="macOS" FontSize="9.5" FontWeight="Bold" Foreground="#5AC8FA" VerticalAlignment="Center"/>
+            </Border>
+          </StackPanel>
+
+          <Border Width="1" Height="20" Background="#3E3E42" Margin="2,0,8,0"/>
+
+          <!-- File Actions -->
+          <Button Classes="toolbar" Click="BtnPickFolder_Click" ToolTip.Tip="Chọn thư mục chứa ảnh làm việc">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource IconFolder}" Width="13" Height="13" Foreground="#D99B16"/>
+              <TextBlock Text="Mở thư mục" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <Button Classes="toolbar" Click="BtnOpenFolder_Click" ToolTip.Tip="Mở thư mục hiện tại trong Finder / Explorer">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource IconExternal}" Width="13" Height="13" Foreground="#B0B0B0"/>
+              <TextBlock x:Name="LblExplorerText" Text="Explorer" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <Button Classes="toolbar" Click="BtnRefresh_Click" ToolTip.Tip="Quét lại danh sách tệp trong thư mục">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource IconRefresh}" Width="13" Height="13" Foreground="#B0B0B0"/>
+              <TextBlock Text="Làm mới" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+
+          <Border Width="1" Height="20" Background="#3E3E42" Margin="6,0"/>
+
+          <!-- Primary Photo Tools -->
+          <Button Classes="toolbar" Click="BtnManualSort_Click" ToolTip.Tip="Soi ảnh, xoay ảnh và lọc đồng thời cặp tệp RAW + JPG">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource IconPhoto}" Width="13" Height="13" Foreground="#D99B16"/>
+              <TextBlock Text="Lọc RAW+JPG" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <Button Classes="toolbar" Click="BtnDuplicateFinder_Click" ToolTip.Tip="So sánh cấu trúc ảnh để tìm và lọc các tệp ảnh trùng lặp">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource IconSearch}" Width="13" Height="13" Foreground="#4CC2FF"/>
+              <TextBlock Text="Ảnh trùng" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <Button Classes="toolbar" Click="BtnSmartAiFilter_Click" ToolTip.Tip="Lọc ảnh mờ/rung, ảnh cháy sáng/tối đen và nhận diện khuôn mặt">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource IconFace}" Width="13" Height="13" Foreground="#4EC9B0"/>
+              <TextBlock Text="Nét &amp; Mặt" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <Button Classes="toolbar" Click="BtnExifOrganizer_Click" ToolTip.Tip="Phân chia ảnh tự động vào các thư mục theo Ngày chụp hoặc Dòng máy EXIF">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource IconCalendar}" Width="13" Height="13" Foreground="#B0B0B0"/>
+              <TextBlock Text="Xếp EXIF" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+
+          <Border Width="1" Height="20" Background="#3E3E42" Margin="6,0"/>
+
+          <!-- Batch Operations -->
+          <Button Classes="toolbar" Click="BtnOrphanCleaner_Click" ToolTip.Tip="Tìm và dọn các tệp RAW lẻ bị mất cặp ảnh">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource IconTrash}" Width="13" Height="13" Foreground="#E6B44C"/>
+              <TextBlock Text="Dọn RAW lẻ" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <Button Classes="toolbar" Click="BtnMoveRaw_Click" ToolTip.Tip="Nhặt tệp RAW đa hãng theo danh sách ảnh khách chọn hoặc tách tệp RAW">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource IconMove}" Width="13" Height="13" Foreground="#B0B0B0"/>
+              <TextBlock Text="Nhặt RAW" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <Button Classes="toolbar" Click="BtnRawToJpg_Click" ToolTip.Tip="Giải mã xuất ảnh JPG thật từ mọi dòng tệp RAW">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource IconSwap}" Width="13" Height="13" Foreground="#B0B0B0"/>
+              <TextBlock Text="RAW → JPG" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <Button Classes="toolbar" Click="BtnBatchRename_Click" ToolTip.Tip="Đổi tên đánh số thứ tự tự động và đồng bộ cặp RAW+JPG">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource IconRename}" Width="13" Height="13" Foreground="#B0B0B0"/>
+              <TextBlock Text="Đổi tên" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <Button Classes="toolbar" Click="BtnWatermarkExport_Click" ToolTip.Tip="Đóng dấu bản quyền (Watermark) và thu nhỏ ảnh hàng loạt">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource IconLock}" Width="13" Height="13" Foreground="#4EC9B0"/>
+              <TextBlock Text="Watermark" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <Button Classes="toolbar" Padding="7,5" Click="BtnPhotoRecovery_Click" ToolTip.Tip="Khôi phục ảnh đã xóa từ ổ cứng, thẻ nhớ hoặc thùng rác (Chế độ chỉ đọc)">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <PathIcon Data="{StaticResource IconRestore}" Width="13" Height="13" Foreground="#F4C150"/>
+              <TextBlock Text="Cứu ảnh" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <Button Classes="toolbar" Padding="7,5" Click="BtnClientSelection_Click" ToolTip.Tip="Tạo Link Web gửi khách vào xem, đóng dấu &amp; chọn ảnh trực tiếp">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <PathIcon Data="{StaticResource IconLink}" Width="13" Height="13" Foreground="#4CC2FF"/>
+              <TextBlock Text="Web chọn ảnh" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+        </WrapPanel>
+
+        <!-- Right Undo, Support & Settings -->
+        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+          <Button x:Name="BtnUndoDelete" Classes="toolbar" IsEnabled="False" Click="BtnUndoDelete_Click" ToolTip.Tip="Hoàn tác khôi phục các tệp ảnh vừa xóa">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <PathIcon Data="{StaticResource IconUndo}" Width="13" Height="13" Foreground="#E6B44C"/>
+              <TextBlock x:Name="LblToolbarUndo" Text="Hoàn tác" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <Button Classes="toolbar" Click="BtnSupport_Click" ToolTip.Tip="Thông tin liên hệ hỗ trợ kỹ thuật 24/7">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource IconPhone}" Width="13" Height="13" Foreground="#4CC2FF"/>
+              <TextBlock Text="Hỗ trợ" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <Button Classes="toolbar" Click="BtnSettings_Click" ToolTip.Tip="Cài đặt định dạng, chế độ xóa &amp; nhật ký lỗi">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource IconSettings}" Width="13" Height="13" Foreground="#B0B0B0"/>
+              <TextBlock Text="Cài đặt" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- ==================== 2. PATH & FILTER BAR ==================== -->
+    <Border Grid.Row="1" Background="#202022" BorderBrush="#3E3E42" BorderThickness="0,0,0,1" Padding="12,0">
+      <Grid ColumnDefinitions="Auto,*,Auto,220">
+        <TextBlock Grid.Column="0" Text="Thư mục:" FontSize="12" Foreground="#9D9D9D" VerticalAlignment="Center" Margin="0,0,8,0"/>
+
+        <Grid Grid.Column="1" ColumnDefinitions="*,Auto" Margin="0,0,16,0" VerticalAlignment="Center">
+          <TextBox x:Name="TxtFolderPath" Grid.Column="0" IsReadOnly="True" FontFamily="Consolas, Menlo, monospace" FontSize="12" Text="Chưa chọn thư mục làm việc..."/>
+          <Button Grid.Column="1" Content="Chọn..." Classes="studio" Padding="12,4" Margin="6,0,0,0" Click="BtnPickFolder_Click"/>
+        </Grid>
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+          <TextBlock Text="Hiển thị:" FontSize="12" Foreground="#9D9D9D" VerticalAlignment="Center" Margin="0,0,6,0"/>
+          <ComboBox x:Name="CmbFilter" Width="170" SelectedIndex="0" SelectionChanged="CmbFilter_SelectionChanged">
+            <ComboBoxItem Content="Tất cả ảnh &amp; RAW"/>
+            <ComboBoxItem Content="Chỉ tệp RAW"/>
+            <ComboBoxItem Content="Ảnh chuẩn (JPG/PNG)"/>
+            <ComboBoxItem Content="Cặp RAW + JPG"/>
+            <ComboBoxItem Content="Tệp đơn lẻ"/>
+          </ComboBox>
+        </StackPanel>
+
+        <TextBox Grid.Column="3" x:Name="TxtSearch" Watermark="Tìm tên tệp..." VerticalAlignment="Center" TextChanged="TxtSearch_TextChanged"/>
+      </Grid>
+    </Border>
+
+    <!-- ==================== 3. 3-COLUMN STUDIO WORKSPACE ==================== -->
+    <Grid Grid.Row="2" ColumnDefinitions="245,1,*,4,360">
+      <!-- COLUMN 0: LEFT DOCK PANEL -->
+      <Border Grid.Column="0" Background="#252526">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <!-- Section 1: Folder Statistics Property Table -->
+          <Border Grid.Row="0" Margin="12,12,12,8" Classes="card">
+            <StackPanel>
+              <Border Background="#333337" BorderBrush="#3E3E42" BorderThickness="0,0,0,1" Padding="10,6">
+                <TextBlock Text="THỐNG KÊ THƯ MỤC" FontSize="11" FontWeight="Bold" Foreground="#CCCCCC"/>
+              </Border>
+              <StackPanel Margin="10,8" Spacing="5">
+                <Grid>
+                  <TextBlock Text="Ảnh JPEG (.jpg/.jpeg)" FontSize="12" Foreground="#9D9D9D"/>
+                  <TextBlock x:Name="LblStatJpg" Text="0" FontSize="12" FontWeight="SemiBold" Foreground="#E8E8E8" HorizontalAlignment="Right"/>
+                </Grid>
+                <Grid>
+                  <TextBlock Text="PNG / HEIC / WebP / TIF" FontSize="12" Foreground="#9D9D9D"/>
+                  <TextBlock x:Name="LblStatOther" Text="0" FontSize="12" FontWeight="SemiBold" Foreground="#E8E8E8" HorizontalAlignment="Right"/>
+                </Grid>
+                <Grid>
+                  <TextBlock Text="Tệp RAW Đa Hãng" FontSize="12" Foreground="#9D9D9D"/>
+                  <TextBlock x:Name="LblStatRaw" Text="0" FontSize="12" FontWeight="SemiBold" Foreground="#E8E8E8" HorizontalAlignment="Right"/>
+                </Grid>
+                <Grid>
+                  <TextBlock Text="Cặp đồng bộ RAW+Ảnh" FontSize="12" Foreground="#9D9D9D"/>
+                  <TextBlock x:Name="LblStatPairs" Text="0" FontSize="12" FontWeight="SemiBold" Foreground="#4CC2FF" HorizontalAlignment="Right"/>
+                </Grid>
+                <Border Height="1" Background="#3E3E42" Margin="0,3"/>
+                <Grid>
+                  <TextBlock Text="Tổng dung lượng" FontSize="12" Foreground="#9D9D9D"/>
+                  <TextBlock x:Name="LblStatSize" Text="0.00 MB" FontSize="12" FontWeight="Bold" Foreground="#E6B44C" HorizontalAlignment="Right"/>
+                </Grid>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <!-- Section 2: Vertical Studio Tool List -->
+          <ScrollViewer Grid.Row="1" Margin="12,0,12,8">
+            <Border Classes="card">
+              <StackPanel>
+                <Border Background="#333337" BorderBrush="#3E3E42" BorderThickness="0,0,0,1" Padding="10,6">
+                  <TextBlock Text="CÔNG CỤ STUDIO" FontSize="11" FontWeight="Bold" Foreground="#CCCCCC"/>
+                </Border>
+                <StackPanel Margin="8" Spacing="5">
+                  <Button Classes="toolcard" Click="BtnManualSort_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="9">
+                      <PathIcon Data="{StaticResource IconPhoto}" Width="13" Height="13" Foreground="#D99B16"/>
+                      <TextBlock Text="Lọc RAW + JPG" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="toolcard" Click="BtnOrphanCleaner_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="9">
+                      <PathIcon Data="{StaticResource IconTrash}" Width="13" Height="13" Foreground="#E6B44C"/>
+                      <TextBlock Text="Dọn tệp RAW lẻ" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="toolcard" Click="BtnMoveRaw_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="9">
+                      <PathIcon Data="{StaticResource IconMove}" Width="13" Height="13" Foreground="#4CC2FF"/>
+                      <TextBlock Text="Nhặt &amp; Tách RAW" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="toolcard" Click="BtnDuplicateFinder_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="9">
+                      <PathIcon Data="{StaticResource IconSearch}" Width="13" Height="13" Foreground="#4CC2FF"/>
+                      <TextBlock Text="Tìm ảnh trùng" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="toolcard" Click="BtnSmartAiFilter_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="9">
+                      <PathIcon Data="{StaticResource IconFace}" Width="13" Height="13" Foreground="#4EC9B0"/>
+                      <TextBlock Text="Lọc Nét &amp; Mặt" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="toolcard" Click="BtnExifOrganizer_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="9">
+                      <PathIcon Data="{StaticResource IconCalendar}" Width="13" Height="13" Foreground="#CCCCCC"/>
+                      <TextBlock Text="Phân loại EXIF" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="toolcard" Click="BtnRawToJpg_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="9">
+                      <PathIcon Data="{StaticResource IconSwap}" Width="13" Height="13" Foreground="#CCCCCC"/>
+                      <TextBlock Text="Xuất RAW → JPG" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="toolcard" Click="BtnWatermarkExport_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="9">
+                      <PathIcon Data="{StaticResource IconLock}" Width="13" Height="13" Foreground="#4EC9B0"/>
+                      <TextBlock Text="Đóng dấu Watermark" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="toolcard" Click="BtnPhotoRecovery_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="9">
+                      <PathIcon Data="{StaticResource IconRestore}" Width="13" Height="13" Foreground="#F4C150"/>
+                      <TextBlock Text="Khôi phục ảnh" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="toolcard" Click="BtnClientSelection_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="9">
+                      <PathIcon Data="{StaticResource IconLink}" Width="13" Height="13" Foreground="#4CC2FF"/>
+                      <TextBlock Text="Web chọn ảnh" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="toolcard" Click="BtnBatchRename_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="9">
+                      <PathIcon Data="{StaticResource IconRename}" Width="13" Height="13" Foreground="#CCCCCC"/>
+                      <TextBlock Text="Đổi tên hàng loạt" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="toolcard" Click="BtnExportFileList_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="9">
+                      <PathIcon Data="{StaticResource IconList}" Width="13" Height="13" Foreground="#CCCCCC"/>
+                      <TextBlock Text="Xuất danh sách" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="toolcard" Click="BtnExifSelected_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="9">
+                      <PathIcon Data="{StaticResource IconInfo}" Width="13" Height="13" Foreground="#CCCCCC"/>
+                      <TextBlock Text="Thông số EXIF" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Button>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </ScrollViewer>
+
+          <!-- Section 3: Compact License Info Block -->
+          <Border Grid.Row="2" Margin="12,0,12,12" Classes="card">
+            <StackPanel>
+              <Border Background="#333337" BorderBrush="#3E3E42" BorderThickness="0,0,0,1" Padding="10,5">
+                <Grid>
+                  <TextBlock Text="GIẤY PHÉP SỬ DỤNG" FontSize="11" FontWeight="Bold" Foreground="#CCCCCC"/>
+                  <Ellipse Width="7" Height="7" Fill="#2EA043" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                </Grid>
+              </Border>
+              <StackPanel Margin="10,8" Spacing="4">
+                <Grid>
+                  <TextBlock Text="Người dùng:" FontSize="11.5" Foreground="#9D9D9D"/>
+                  <TextBlock x:Name="LblUserName" Text="Khách hàng" FontSize="11.5" FontWeight="SemiBold" Foreground="#E8E8E8" HorizontalAlignment="Right" MaxWidth="130" TextTrimming="CharacterEllipsis"/>
+                </Grid>
+                <Grid>
+                  <TextBlock Text="Mã khóa:" FontSize="11.5" Foreground="#9D9D9D"/>
+                  <TextBlock x:Name="LblKeyShort" Text="N/A" FontFamily="Consolas, Menlo, monospace" FontSize="11" Foreground="#E8E8E8" HorizontalAlignment="Right"/>
+                </Grid>
+                <Grid>
+                  <TextBlock Text="Thiết bị:" FontSize="11.5" Foreground="#9D9D9D"/>
+                  <TextBlock x:Name="LblDeviceId" Text="N/A" FontFamily="Consolas, Menlo, monospace" FontSize="11" Foreground="#E8E8E8" HorizontalAlignment="Right"/>
+                </Grid>
+                <Grid Margin="0,0,0,4">
+                  <TextBlock Text="Thời hạn:" FontSize="11.5" Foreground="#9D9D9D"/>
+                  <TextBlock x:Name="LblExpiry" Text="Vĩnh viễn" FontSize="11.5" FontWeight="SemiBold" Foreground="#E6B44C" HorizontalAlignment="Right"/>
+                </Grid>
+                <Button Content="Đăng xuất khóa bản quyền" Classes="subtledanger" HorizontalAlignment="Stretch" Click="BtnLogout_Click"/>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Border>
+
+      <Border Grid.Column="1" Background="#3E3E42"/>
+
+      <!-- COLUMN 2: CENTER WORKSPACE (File Browser Table + Activity Log) -->
+      <Grid Grid.Column="2" RowDefinitions="*,4,155">
+        <Grid Grid.Row="0" Background="#1B1B1C">
+          <DataGrid x:Name="GridPhotos"
+                    AutoGenerateColumns="False"
+                    IsReadOnly="True"
+                    SelectionMode="Extended"
+                    CanUserSortColumns="True"
+                    CanUserResizeColumns="True"
+                    SelectionChanged="GridPhotos_SelectionChanged"
+                    DoubleTapped="GridPhotos_DoubleTapped">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="#" Binding="{Binding Index}" Width="52"/>
+              <DataGridTextColumn Header="Tên tệp tin" Binding="{Binding FileName}" Width="*"/>
+              <DataGridTextColumn Header="Định dạng" Binding="{Binding Extension}" Width="80"/>
+              <DataGridTextColumn Header="Phân loại / Dòng file" Binding="{Binding Category}" Width="135"/>
+              <DataGridTextColumn Header="Liên kết cặp" Binding="{Binding PairStatus}" Width="115"/>
+              <DataGridTextColumn Header="Dung lượng" Binding="{Binding SizeText}" Width="100"/>
+              <DataGridTextColumn Header="Ngày sửa đổi" Binding="{Binding ModifiedText}" Width="135"/>
+            </DataGrid.Columns>
+          </DataGrid>
+
+          <Border x:Name="EmptyWorkspaceOverlay" Background="#1B1B1C" IsHitTestVisible="False">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
+              <PathIcon Data="{StaticResource IconFolder}" Width="38" Height="38" Foreground="#48484D" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+              <TextBlock x:Name="LblEmptyWorkspaceTitle" Text="Chưa mở thư mục làm việc" FontSize="14" FontWeight="SemiBold" Foreground="#9D9D9D" HorizontalAlignment="Center"/>
+              <TextBlock Text="Nhấn 'Mở thư mục' trên thanh công cụ hoặc kéo-thả thư mục ảnh vào cửa sổ" FontSize="12" Foreground="#6E6E73" HorizontalAlignment="Center"/>
+            </StackPanel>
+          </Border>
+        </Grid>
+
+        <GridSplitter Grid.Row="1" Height="4" HorizontalAlignment="Stretch" Background="#3E3E42" ResizeDirection="Rows"/>
+
+        <!-- Center Bottom: System Activity Log -->
+        <Grid Grid.Row="2" RowDefinitions="28,*" Background="#161616">
+          <Border Grid.Row="0" Background="#252526" BorderBrush="#3E3E42" BorderThickness="0,0,0,1" Padding="10,0">
+            <Grid>
+              <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <PathIcon Data="{StaticResource IconTerminal}" Width="12" Height="12" Foreground="#9D9D9D"/>
+                <TextBlock Text="NHẬT KÝ HOẠT ĐỘNG" FontSize="11" FontWeight="Bold" Foreground="#CCCCCC" VerticalAlignment="Center"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="4">
+                <Button Content="Sao chép" Classes="toolbar" Padding="8,2" FontSize="11" Click="BtnCopyConsole_Click"/>
+                <Button Content="Xóa nhật ký" Classes="toolbar" Padding="8,2" FontSize="11" Click="BtnClearConsole_Click"/>
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <TextBox Grid.Row="1" x:Name="TxtConsole"
+                   Background="Transparent" BorderThickness="0"
+                   Foreground="#D4D4D4"
+                   FontFamily="Consolas, Menlo, monospace" FontSize="11.5"
+                   IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
+                   Padding="10,6"/>
+        </Grid>
+      </Grid>
+
+      <GridSplitter Grid.Column="3" Width="4" HorizontalAlignment="Center" VerticalAlignment="Stretch" Background="#3E3E42" ResizeDirection="Columns"/>
+
+      <!-- COLUMN 4: RIGHT INSPECTOR PANEL (Exact Windows Preview + 4 Exposure Boxes + 4 EXIF Cards) -->
+      <Border Grid.Column="4" Background="#252526">
+        <Grid RowDefinitions="28,210,Auto,28,Auto,*">
+          <!-- Preview Header -->
+          <Border Grid.Row="0" Background="#2D2D30" BorderBrush="#3E3E42" BorderThickness="0,0,0,1" Padding="10,0">
+            <Grid>
+              <TextBlock Text="XEM TRƯỚC TỆP ĐANG CHỌN" FontSize="11" FontWeight="Bold" Foreground="#CCCCCC" VerticalAlignment="Center"/>
+              <TextBlock x:Name="LblInspectorQuickBadge" Text="" FontSize="11" FontWeight="SemiBold" Foreground="#E6B44C" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            </Grid>
+          </Border>
+
+          <!-- Preview Canvas -->
+          <Border Grid.Row="1" Background="#141414" BorderBrush="#3E3E42" BorderThickness="0,0,0,1" ClipToBounds="True" Cursor="Hand" PointerReleased="InspectorPreview_PointerReleased">
+            <Grid>
+              <Image x:Name="ImgPreview" Stretch="Uniform" Margin="6"/>
+              <TextBlock x:Name="LblPreviewPlaceholder" Text="Chọn một tệp trong bảng để xem trước" FontSize="11.5" Foreground="#686868" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Margin="16" TextWrapping="Wrap"/>
+            </Grid>
+          </Border>
+
+          <!-- Quick Single-File Actions Bar -->
+          <Border Grid.Row="2" Background="#252526" BorderBrush="#3E3E42" BorderThickness="0,0,0,1" Padding="6,6">
+            <UniformGrid Columns="4">
+              <Button Classes="studio" Padding="4,5" Margin="2,0" FontSize="11" Click="BtnViewSelected_Click">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <PathIcon Data="{StaticResource IconSearch}" Width="11" Height="11"/>
+                  <TextBlock Text="Phóng to"/>
+                </StackPanel>
+              </Button>
+              <Button Classes="studio" Padding="4,5" Margin="2,0" FontSize="11" Click="BtnRotateLeft_Click">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <PathIcon Data="{StaticResource IconRotateLeft}" Width="11" Height="11"/>
+                  <TextBlock Text="Trái 90°"/>
+                </StackPanel>
+              </Button>
+              <Button Classes="studio" Padding="4,5" Margin="2,0" FontSize="11" Click="BtnRotateRight_Click">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <PathIcon Data="{StaticResource IconRotateRight}" Width="11" Height="11"/>
+                  <TextBlock Text="Phải 90°"/>
+                </StackPanel>
+              </Button>
+              <Button Classes="danger" Padding="4,5" Margin="2,0" FontSize="11" Click="BtnDeleteSelected_Click">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <PathIcon Data="{StaticResource IconTrash}" Width="11" Height="11" Foreground="White"/>
+                  <TextBlock Text="Xóa"/>
+                </StackPanel>
+              </Button>
+            </UniformGrid>
+          </Border>
+
+          <!-- Properties Header -->
+          <Border Grid.Row="3" Background="#2D2D30" BorderBrush="#3E3E42" BorderThickness="0,0,0,1" Padding="10,0">
+            <Grid>
+              <TextBlock Text="THUỘC TÍNH &amp; METADATA EXIF CHI TIẾT" FontSize="11" FontWeight="Bold" Foreground="#CCCCCC" VerticalAlignment="Center"/>
+              <Button Content="Sao chép EXIF" Classes="toolbar" Padding="6,2" FontSize="10.5" HorizontalAlignment="Right" VerticalAlignment="Center" Click="BtnCopyExif_Click"/>
+            </Grid>
+          </Border>
+
+          <!-- 4-Box Quick Exposure Readout Strip -->
+          <Border Grid.Row="4" Background="#1B1B1D" BorderBrush="#3E3E42" BorderThickness="0,0,0,1" Padding="6,6">
+            <UniformGrid Columns="4">
+              <Border Background="#252528" BorderBrush="#36363A" BorderThickness="1" CornerRadius="2" Margin="2,0" Padding="4">
+                <StackPanel HorizontalAlignment="Center">
+                  <TextBlock Text="TIÊU CỰ" FontSize="9.5" FontWeight="Bold" Foreground="#888888" HorizontalAlignment="Center"/>
+                  <TextBlock x:Name="LblBadgeFocal" Text="-" FontFamily="Consolas, Menlo, monospace" FontSize="11.5" FontWeight="Bold" Foreground="#E8E8E8" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                </StackPanel>
+              </Border>
+              <Border Background="#252528" BorderBrush="#36363A" BorderThickness="1" CornerRadius="2" Margin="2,0" Padding="4">
+                <StackPanel HorizontalAlignment="Center">
+                  <TextBlock Text="KHẨU ĐỘ" FontSize="9.5" FontWeight="Bold" Foreground="#888888" HorizontalAlignment="Center"/>
+                  <TextBlock x:Name="LblBadgeAperture" Text="-" FontFamily="Consolas, Menlo, monospace" FontSize="11.5" FontWeight="Bold" Foreground="#E6B44C" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                </StackPanel>
+              </Border>
+              <Border Background="#252528" BorderBrush="#36363A" BorderThickness="1" CornerRadius="2" Margin="2,0" Padding="4">
+                <StackPanel HorizontalAlignment="Center">
+                  <TextBlock Text="TỐC ĐỘ" FontSize="9.5" FontWeight="Bold" Foreground="#888888" HorizontalAlignment="Center"/>
+                  <TextBlock x:Name="LblBadgeShutter" Text="-" FontFamily="Consolas, Menlo, monospace" FontSize="11.5" FontWeight="Bold" Foreground="#4CC2FF" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                </StackPanel>
+              </Border>
+              <Border Background="#252528" BorderBrush="#36363A" BorderThickness="1" CornerRadius="2" Margin="2,0" Padding="4">
+                <StackPanel HorizontalAlignment="Center">
+                  <TextBlock Text="ĐỘ NHẠY" FontSize="9.5" FontWeight="Bold" Foreground="#888888" HorizontalAlignment="Center"/>
+                  <TextBlock x:Name="LblBadgeIso" Text="-" FontFamily="Consolas, Menlo, monospace" FontSize="11.5" FontWeight="Bold" Foreground="#E8E8E8" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                </StackPanel>
+              </Border>
+            </UniformGrid>
+          </Border>
+
+          <!-- Categorized Detailed EXIF Property Cards -->
+          <ScrollViewer Grid.Row="5" Padding="8">
+            <StackPanel Spacing="8">
+              <!-- SECTION 1 -->
+              <Border Classes="card">
+                <StackPanel>
+                  <Border Background="#333337" BorderBrush="#3E3E42" BorderThickness="0,0,0,1" Padding="8,4">
+                    <TextBlock Text="1. TỆP TIN &amp; THÔNG SỐ HÌNH HỌC" FontSize="10.5" FontWeight="Bold" Foreground="#CCCCCC"/>
+                  </Border>
+                  <StackPanel Margin="8,5" Spacing="4">
+                    <Grid ColumnDefinitions="115,*"><TextBlock Text="Tên tệp tin:" FontSize="11.5" Foreground="#9D9D9D"/><TextBlock x:Name="LblPropName" Grid.Column="1" Text="-" FontSize="11.5" FontWeight="Bold" TextTrimming="CharacterEllipsis"/></Grid>
+                    <Grid ColumnDefinitions="115,*"><TextBlock Text="Định dạng:" FontSize="11.5" Foreground="#9D9D9D"/><TextBlock x:Name="LblPropFormat" Grid.Column="1" Text="-" FontSize="11.5"/></Grid>
+                    <Grid ColumnDefinitions="115,*"><TextBlock Text="Kích thước ảnh:" FontSize="11.5" Foreground="#9D9D9D"/><TextBlock x:Name="LblPropDimensions" Grid.Column="1" Text="-" FontSize="11.5" FontWeight="SemiBold"/></Grid>
+                    <Grid ColumnDefinitions="115,*"><TextBlock Text="Tỷ lệ &amp; Khung:" FontSize="11.5" Foreground="#9D9D9D"/><TextBlock x:Name="LblPropAspect" Grid.Column="1" Text="-" FontSize="11.5"/></Grid>
+                    <Grid ColumnDefinitions="115,*"><TextBlock Text="Hệ màu &amp; DPI:" FontSize="11.5" Foreground="#9D9D9D"/><TextBlock x:Name="LblPropColorSpace" Grid.Column="1" Text="-" FontSize="11.5"/></Grid>
+                    <Grid ColumnDefinitions="115,*"><TextBlock Text="Dung lượng:" FontSize="11.5" Foreground="#9D9D9D"/><TextBlock x:Name="LblPropSize" Grid.Column="1" Text="-" FontSize="11.5"/></Grid>
+                    <Grid ColumnDefinitions="115,*"><TextBlock Text="Liên kết cặp:" FontSize="11.5" Foreground="#9D9D9D"/><TextBlock x:Name="LblPropPair" Grid.Column="1" Text="-" FontSize="11.5" FontWeight="SemiBold" Foreground="#4CC2FF" TextWrapping="Wrap"/></Grid>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <!-- SECTION 2 -->
+              <Border Classes="card">
+                <StackPanel>
+                  <Border Background="#333337" BorderBrush="#3E3E42" BorderThickness="0,0,0,1" Padding="8,4">
+                    <TextBlock Text="2. THIẾT BỊ MÁY ẢNH &amp; ỐNG KÍNH" FontSize="10.5" FontWeight="Bold" Foreground="#CCCCCC"/>
+                  </Border>
+                  <StackPanel Margin="8,5" Spacing="4">
+                    <Grid ColumnDefinitions="115,*"><TextBlock Text="Hãng sản xuất:" FontSize="11.5" Foreground="#9D9D9D"/><TextBlock x:Name="LblPropMake" Grid.Column="1" Text="-" FontSize="11.5" TextTrimming="CharacterEllipsis"/></Grid>
+                    <Grid ColumnDefinitions="115,*"><TextBlock Text="Thân máy (Body):" FontSize="11.5" Foreground="#9D9D9D"/><TextBlock x:Name="LblPropModel" Grid.Column="1" Text="-" FontSize="11.5" FontWeight="Bold" Foreground="#E6B44C" TextTrimming="CharacterEllipsis"/></Grid>
+                    <Grid ColumnDefinitions="115,*"><TextBlock Text="Ống kính (Lens):" FontSize="11.5" Foreground="#9D9D9D"/><TextBlock x:Name="LblPropLens" Grid.Column="1" Text="-" FontSize="11.5" FontWeight="SemiBold" TextWrapping="Wrap"/></Grid>
+                    <Grid ColumnDefinitions="115,*"><TextBlock Text="Phần mềm / FW:" FontSize="11.5" Foreground="#9D9D9D"/><TextBlock x:Name="LblPropSoftware" Grid.Column="1" Text="-" FontSize="11.5" TextTrimming="CharacterEllipsis"/></Grid>
+                    <Grid ColumnDefinitions="115,*"><TextBlock Text="Sê-ri / Tác giả:" FontSize="11.5" Foreground="#9D9D9D"/><TextBlock x:Name="LblPropSerialArtist" Grid.Column="1" Text="-" FontSize="11.5" TextTrimming="CharacterEllipsis"/></Grid>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <!-- SECTION 3 -->
+              <Border Classes="card">
+                <StackPanel>
+                  <Border Background="#333337" BorderBrush="#3E3E42" BorderThickness="0,0,0,1" Padding="8,4">
+                    <TextBlock Text="3. THÔNG SỐ CHỤP &amp; PHƠI SÁNG (EXIF)" FontSize="10.5" FontWeight="Bold" Foreground="#CCCCCC"/>
+                  </Border>
+                  <StackPanel Margin="8,5" Spacing="4">
+                    <Grid ColumnDefinitions="115,*"><TextBlock Text="Tiêu cự:" FontSize="11.5" Foreground="#9D9D9D"/><TextBlock x:Name="LblPropFocal" Grid.Column="1" Text="-" FontSize="11.5" FontWeight="SemiBold"/></Grid>
+                    <Grid ColumnDefinitions="115,*"><TextBlock Text="Khẩu độ:" FontSize="11.5" Foreground="#9D9D9D"/><TextBlock x:Name="LblPropAperture" Grid.Column="1" Text="-" FontSize="11.5" FontWeight="Bold" Foreground="#E6B44C"/></Grid>
+                    <Grid ColumnDefinitions="115,*"><TextBlock Text="Tốc độ màn trập:" FontSize="11.5" Foreground="#9D9D9D"/><TextBlock x:Name="LblPropShutter" Grid.Column="1" Text="-" FontSize="11.5" FontWeight="Bold" Foreground="#4CC2FF"/></Grid>
+                    <Grid ColumnDefinitions="115,*"><TextBlock Text="Độ nhạy sáng:" FontSize="11.5" Foreground="#9D9D9D"/><TextBlock x:Name="LblPropIso" Grid.Column="1" Text="-" FontSize="11.5" FontWeight="SemiBold"/></Grid>
+                    <Grid ColumnDefinitions="115,*"><TextBlock Text="Bù trừ sáng (EV):" FontSize="11.5" Foreground="#9D9D9D"/><TextBlock x:Name="LblPropEv" Grid.Column="1" Text="-" FontSize="11.5"/></Grid>
+                    <Grid ColumnDefinitions="115,*"><TextBlock Text="Chế độ chụp:" FontSize="11.5" Foreground="#9D9D9D"/><TextBlock x:Name="LblPropExpProgram" Grid.Column="1" Text="-" FontSize="11.5" TextTrimming="CharacterEllipsis"/></Grid>
+                    <Grid ColumnDefinitions="115,*"><TextBlock Text="Chế độ đo sáng:" FontSize="11.5" Foreground="#9D9D9D"/><TextBlock x:Name="LblPropMetering" Grid.Column="1" Text="-" FontSize="11.5" TextTrimming="CharacterEllipsis"/></Grid>
+                    <Grid ColumnDefinitions="115,*"><TextBlock Text="Cân bằng trắng:" FontSize="11.5" Foreground="#9D9D9D"/><TextBlock x:Name="LblPropWb" Grid.Column="1" Text="-" FontSize="11.5" TextTrimming="CharacterEllipsis"/></Grid>
+                    <Grid ColumnDefinitions="115,*"><TextBlock Text="Đèn Flash:" FontSize="11.5" Foreground="#9D9D9D"/><TextBlock x:Name="LblPropFlash" Grid.Column="1" Text="-" FontSize="11.5" TextTrimming="CharacterEllipsis"/></Grid>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <!-- SECTION 4 -->
+              <Border Classes="card">
+                <StackPanel>
+                  <Border Background="#333337" BorderBrush="#3E3E42" BorderThickness="0,0,0,1" Padding="8,4">
+                    <TextBlock Text="4. DẤU THỜI GIAN &amp; ĐƯỜNG DẪN LƯU TRỮ" FontSize="10.5" FontWeight="Bold" Foreground="#CCCCCC"/>
+                  </Border>
+                  <StackPanel Margin="8,5" Spacing="4">
+                    <Grid ColumnDefinitions="115,*"><TextBlock Text="Ngày chụp EXIF:" FontSize="11.5" Foreground="#9D9D9D"/><TextBlock x:Name="LblPropDateTaken" Grid.Column="1" Text="-" FontSize="11.5" FontWeight="SemiBold"/></Grid>
+                    <Grid ColumnDefinitions="115,*"><TextBlock Text="Ngày tạo tệp:" FontSize="11.5" Foreground="#9D9D9D"/><TextBlock x:Name="LblPropCreated" Grid.Column="1" Text="-" FontSize="11.5"/></Grid>
+                    <Grid ColumnDefinitions="115,*"><TextBlock Text="Sửa đổi cuối:" FontSize="11.5" Foreground="#9D9D9D"/><TextBlock x:Name="LblPropModified" Grid.Column="1" Text="-" FontSize="11.5"/></Grid>
+                    <Grid ColumnDefinitions="115,*"><TextBlock Text="Đường dẫn:" FontSize="11.5" Foreground="#9D9D9D"/><TextBlock x:Name="LblPropPath" Grid.Column="1" Text="-" FontFamily="Consolas, Menlo, monospace" FontSize="10.5" Foreground="#9D9D9D" TextWrapping="Wrap"/></Grid>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- ==================== 4. BOTTOM STATUS BAR ==================== -->
+    <Border Grid.Row="3" Background="#252526" BorderBrush="#3E3E42" BorderThickness="0,1,0,0" Padding="12,0">
+      <Grid>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Ellipse x:Name="DotConnectionStatus" Width="8" Height="8" Fill="#757575" VerticalAlignment="Center" Margin="0,0,6,0"/>
+          <TextBlock x:Name="LblConnectionStatus" Text="Chưa kết nối thư mục" FontSize="11.5" Foreground="#9D9D9D" VerticalAlignment="Center"/>
+          <ProgressBar x:Name="PbMain" Width="110" Height="4" Margin="14,0,0,0" Background="#333337" Foreground="#D99B16" BorderThickness="0" IsIndeterminate="True" IsVisible="False"/>
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+          <TextBlock x:Name="LblStatusBarCount" Text="0 tệp hiển thị" FontSize="11.5" Foreground="#9D9D9D" VerticalAlignment="Center"/>
+          <Border Width="1" Height="14" Background="#3E3E42" Margin="12,0"/>
+          <TextBlock x:Name="LblStatusBarScanMode" Text="Chế độ quét: Perceptual dHash 64-bit" FontSize="11.5" Foreground="#9D9D9D" VerticalAlignment="Center"/>
+          <Border Width="1" Height="14" Background="#3E3E42" Margin="12,0"/>
+          <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+            <PathIcon Data="{StaticResource IconApple}" Width="10" Height="10" Foreground="#5AC8FA" VerticalAlignment="Center"/>
+            <TextBlock x:Name="LblStatusBarPlatform" Text="macOS Edition • v7.0" FontSize="11" FontWeight="SemiBold" Foreground="#AEAEB2" VerticalAlignment="Center"/>
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

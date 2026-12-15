@@ -1,0 +1,46 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AIPhotoManagerPro.Views.ExifOrganizerWindow"
+        Title="Phân Loại EXIF — Nikon Studio"
+        Width="1120" Height="740"
+        WindowStartupLocation="CenterOwner"
+        Background="#1E1E22">
+
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="14">
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+      <TextBlock Grid.Column="0" Text="PHÂN LOẠI THEO EXIF" FontSize="13.5" FontWeight="Bold" Foreground="#E6B44C" VerticalAlignment="Center"/>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+        <Button x:Name="BtnScanExif" Content="Quét EXIF" Classes="studio" Click="BtnScanExif_Click"/>
+        <Button x:Name="BtnExecute" Content="Phân loại" Classes="gold" Click="BtnExecute_Click"/>
+        <Button Content="Đóng" Classes="studio" Click="BtnClose_Click"/>
+      </StackPanel>
+    </Grid>
+
+    <Border Grid.Row="1" Classes="card" Padding="12" Margin="0,0,0,10">
+      <Grid ColumnDefinitions="Auto,290,Auto,Auto,*">
+        <TextBlock Grid.Column="0" Text="Kiểu chia thư mục:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+        <ComboBox Grid.Column="1" x:Name="CmbRule" SelectedIndex="0" HorizontalAlignment="Stretch" SelectionChanged="CmbRule_Changed">
+          <ComboBoxItem Content="Theo Ngày chụp (YYYY-MM-DD)"/>
+          <ComboBoxItem Content="Theo Tháng / Ngày (YYYY-MM / DD)"/>
+          <ComboBoxItem Content="Theo Dòng máy ảnh (Camera Model)"/>
+          <ComboBoxItem Content="Theo Ngày / Dòng máy (YYYY-MM-DD / Camera)"/>
+          <ComboBoxItem Content="Theo Định dạng (RAW / JPG)"/>
+        </ComboBox>
+        <CheckBox Grid.Column="2" x:Name="CbCopyMode" Content="Sao chép (Copy) thay vì Di chuyển" IsChecked="True" Margin="16,0,0,0" VerticalAlignment="Center"/>
+        <TextBlock Grid.Column="4" x:Name="LblStatus" Text="Đang đọc EXIF..." HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="#A5A5AE"/>
+      </Grid>
+    </Border>
+
+    <DataGrid Grid.Row="2" x:Name="GridExif" AutoGenerateColumns="False" IsReadOnly="True">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="Tên tệp" Binding="{Binding FileName}" Width="190"/>
+        <DataGridTextColumn Header="Ngày chụp (EXIF)" Binding="{Binding DateText}" Width="175"/>
+        <DataGridTextColumn Header="Máy ảnh" Binding="{Binding EffectiveCamera}" Width="165"/>
+        <DataGridTextColumn Header="Ống kính" Binding="{Binding LensModel}" Width="180"/>
+        <DataGridTextColumn Header="Thư mục đích dự kiến" Binding="{Binding TargetFolder}" Width="*"/>
+      </DataGrid.Columns>
+    </DataGrid>
+
+    <ProgressBar Grid.Row="3" x:Name="PbProgress" Minimum="0" Maximum="100" Value="0" Height="6" Margin="0,10,0,0" Foreground="#D99B16"/>
+  </Grid>
+</Window>

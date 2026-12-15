@@ -1,0 +1,152 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AIPhotoManagerPro.Views.ClientSelectionWindow"
+        Title="Web Chọn Ảnh — Nikon Studio"
+        Width="1180" Height="780"
+        MinWidth="960" MinHeight="640"
+        WindowStartupLocation="CenterOwner"
+        Background="#1E1E1E">
+
+  <Grid RowDefinitions="Auto,*,Auto">
+    <!-- ==================== 1. HEADER ==================== -->
+    <Border Grid.Row="0" Background="#252526" BorderBrush="#3E3E42" BorderThickness="0,0,0,1" Padding="14,10">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Grid.Column="0" Spacing="3">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Border Background="#1B3A2A" BorderBrush="#2EA043" BorderThickness="1" CornerRadius="2" Padding="7,2" VerticalAlignment="Center">
+              <TextBlock Text="WEB STUDIO 24/7" FontSize="10.5" FontWeight="Bold" Foreground="#4EC9B0"/>
+            </Border>
+            <TextBlock Text="Tạo Link Chọn Ảnh Website (Tắt máy khách vẫn chọn được)" FontSize="13.5" FontWeight="Bold" Foreground="#F0F0F0" VerticalAlignment="Center"/>
+          </StackPanel>
+          <TextBlock Text="Tự động thu nhỏ, đóng dấu bản quyền và đẩy ảnh lên Website — nhận danh sách khách chọn và nhặt cặp RAW + JPG tức thì."
+                     FontSize="11.5" Foreground="#9D9D9D"/>
+        </StackPanel>
+        <TextBlock Grid.Column="1" x:Name="LblFolderInfo" Text="" FontSize="11.5" Foreground="#E6B44C" VerticalAlignment="Center" Margin="16,0,0,0" MaxWidth="360" TextTrimming="CharacterEllipsis"/>
+      </Grid>
+    </Border>
+
+    <!-- ==================== 2. MAIN 2-COLUMN WORKSPACE (Exact Windows V7 Layout) ==================== -->
+    <Grid Grid.Row="1" ColumnDefinitions="465,1,*">
+      <!-- LEFT COLUMN: CREATE ALBUM & LINK MANAGEMENT -->
+      <Border Grid.Column="0" Background="#252526" Padding="14">
+        <ScrollViewer>
+          <StackPanel Spacing="6">
+            <TextBlock Text="1. TẠO ALBUM GỬI KHÁCH" FontSize="11.5" FontWeight="Bold" Foreground="#E6B44C" Margin="0,0,0,4"/>
+
+            <TextBlock Text="Tên Album hiển thị:" FontSize="11.5" Foreground="#CCCCCC"/>
+            <TextBox x:Name="TxtAlbumTitle" Watermark="Nhập tên album..."/>
+
+            <TextBlock Text="Chữ đóng dấu (Watermark, bỏ trống nếu không cần):" FontSize="11.5" Foreground="#CCCCCC" Margin="0,4,0,0"/>
+            <TextBox x:Name="TxtWatermark" Text="NIKON STUDIO"/>
+
+            <Grid ColumnDefinitions="*,10,*" Margin="0,4,0,2">
+              <StackPanel Grid.Column="0" Spacing="4">
+                <TextBlock Text="Độ phân giải Web:" FontSize="11.5" Foreground="#CCCCCC"/>
+                <ComboBox x:Name="CboPreviewSize" SelectedIndex="1" HorizontalAlignment="Stretch">
+                  <ComboBoxItem Content="Nhanh nhẹ (1000 px)"/>
+                  <ComboBoxItem Content="Cân bằng nét (1400 px)"/>
+                  <ComboBoxItem Content="Siêu nét (1800 px)"/>
+                </ComboBox>
+              </StackPanel>
+              <StackPanel Grid.Column="2" Spacing="4">
+                <TextBlock Text="Thời hạn Link:" FontSize="11.5" Foreground="#CCCCCC"/>
+                <ComboBox x:Name="CboExpiry" SelectedIndex="2" HorizontalAlignment="Stretch">
+                  <ComboBoxItem Content="24 giờ (1 ngày)"/>
+                  <ComboBoxItem Content="48 giờ (2 ngày)"/>
+                  <ComboBoxItem Content="72 giờ (3 ngày)"/>
+                  <ComboBoxItem Content="120 giờ (5 ngày)"/>
+                  <ComboBoxItem Content="168 giờ (7 ngày)"/>
+                </ComboBox>
+              </StackPanel>
+            </Grid>
+
+            <CheckBox x:Name="CbAutoShorten" Content="Tự động rút gọn link sau khi tạo" IsChecked="False" Foreground="#4CC2FF" FontSize="11.5" Margin="0,2,0,4"/>
+
+            <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,2">
+              <Button x:Name="BtnUploadWeb" Grid.Column="0" Content="ĐẨY ẢNH &amp; TẠO LINK WEB" Classes="gold" HorizontalAlignment="Stretch" Padding="12,8" FontSize="12.5" Click="BtnUploadWeb_Click"/>
+              <Button x:Name="BtnCancelUpload" Grid.Column="1" Content="Hủy" Classes="danger" Padding="12,8" Margin="6,0,0,0" IsVisible="False" Click="BtnCancelUpload_Click"/>
+            </Grid>
+
+            <ProgressBar x:Name="UploadProgressBar" Height="5" Minimum="0" Maximum="100" Value="0" Background="#18181A" Foreground="#4EC9B0"/>
+            <TextBlock x:Name="LblServerStatus" Text="Sẵn sàng đẩy ảnh lên Website." FontSize="11.5" Foreground="#9D9D9D" TextWrapping="Wrap"/>
+
+            <Border Height="1" Background="#3E3E42" Margin="0,8,0,8"/>
+
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Text="2. QUẢN LÝ LINK ĐÃ TẠO (24/7)" FontSize="11.5" FontWeight="Bold" Foreground="#4EC9B0" VerticalAlignment="Center"/>
+              <Button Grid.Column="1" Content="Làm mới" Classes="toolbar" Padding="6,2" FontSize="11" Click="BtnRefreshLinks_Click"/>
+            </Grid>
+
+            <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,4">
+              <ComboBox x:Name="CboActiveLinks" Grid.Column="0" HorizontalAlignment="Stretch" SelectionChanged="CboActiveLinks_SelectionChanged">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding DisplayTitle}" TextTrimming="CharacterEllipsis"/>
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+              <Button x:Name="BtnDeleteLink" Grid.Column="1" Content="Xóa Link" Classes="subtledanger" Padding="10,5" Margin="6,0,0,0" IsEnabled="False" Click="BtnDeleteLink_Click"/>
+            </Grid>
+
+            <TextBlock Text="Link Web gửi khách:" FontSize="11.5" Foreground="#E6B44C" FontWeight="SemiBold"/>
+            <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,4">
+              <TextBox x:Name="TxtShareUrl" Grid.Column="0" IsReadOnly="True" FontFamily="Consolas, Menlo, monospace" FontSize="11.5" Foreground="#4EC9B0" Text="Chưa có link..."/>
+              <Button x:Name="BtnCopyShare" Grid.Column="1" Content="Copy" Classes="gold" Padding="10,5" Margin="5,0,0,0" IsEnabled="False" Click="BtnCopyShare_Click"/>
+              <Button x:Name="BtnOpenShare" Grid.Column="2" Content="Mở xem" Classes="studio" Padding="10,5" Margin="5,0,0,0" IsEnabled="False" Click="BtnOpenShare_Click"/>
+            </Grid>
+
+            <TextBlock Text="Link Rút Gọn:" FontSize="11.5" Foreground="#CCCCCC"/>
+            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+              <TextBox x:Name="TxtShortUrl" Grid.Column="0" IsReadOnly="True" FontFamily="Consolas, Menlo, monospace" FontSize="11.5" Text="Chưa rút gọn..."/>
+              <Button x:Name="BtnCopyShort" Grid.Column="1" Content="Copy" Classes="studio" Padding="10,5" Margin="5,0,0,0" IsEnabled="False" Click="BtnCopyShort_Click"/>
+            </Grid>
+
+            <!-- Offline LAN quick toggle -->
+            <Border Height="1" Background="#3E3E42" Margin="0,2,0,6"/>
+            <Grid ColumnDefinitions="*,Auto">
+              <Button x:Name="BtnLanMode" Grid.Column="0" Content="Bật Link WiFi nội bộ (LAN)" Classes="studio" HorizontalAlignment="Stretch" Padding="10,6" Click="BtnLanMode_Click"/>
+              <Button x:Name="BtnCopyLan" Grid.Column="1" Content="Copy LAN" Classes="studio" Padding="10,6" Margin="6,0,0,0" IsVisible="False" Click="BtnCopyLan_Click"/>
+            </Grid>
+            <TextBox x:Name="TxtLanUrl" IsReadOnly="True" FontFamily="Consolas, Menlo, monospace" FontSize="11.5" Foreground="#4CC2FF" IsVisible="False" Margin="0,2,0,0"/>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+
+      <Border Grid.Column="1" Background="#3E3E42"/>
+
+      <!-- RIGHT COLUMN: CLIENT PICKS TABLE -->
+      <Grid Grid.Column="2" RowDefinitions="42,*" Background="#1E1E1E">
+        <Border Grid.Row="0" Background="#252526" BorderBrush="#3E3E42" BorderThickness="0,0,0,1" Padding="14,0">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Grid.Column="0" x:Name="LblPicksHeader" Text="DANH SÁCH ẢNH KHÁCH ĐÃ CHỌN (0)" FontSize="12" FontWeight="Bold" Foreground="#4EC9B0" VerticalAlignment="Center"/>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <Button x:Name="BtnSyncFromWeb" Content="Cập nhật từ Web" Classes="blue" Padding="12,5" FontSize="11.5" IsEnabled="False" Click="BtnSyncFromWeb_Click"/>
+              <Button Content="Dán tên từ Zalo" Classes="studio" Padding="10,5" FontSize="11.5" Click="BtnPasteList_Click"/>
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <DataGrid Grid.Row="1" x:Name="GridClientPicks" AutoGenerateColumns="False" IsReadOnly="True" Background="#18181A">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="STT" Binding="{Binding Index}" Width="52"/>
+            <DataGridTextColumn Header="Tên tệp ảnh" Binding="{Binding FileName}" Width="220"/>
+            <DataGridTextColumn Header="Cặp RAW" Binding="{Binding RawStatus}" Width="115"/>
+            <DataGridTextColumn Header="Ghi chú từ khách" Binding="{Binding Note}" Width="*"/>
+          </DataGrid.Columns>
+        </DataGrid>
+      </Grid>
+    </Grid>
+
+    <!-- ==================== 3. BOTTOM ACTION BAR ==================== -->
+    <Border Grid.Row="2" Background="#252526" BorderBrush="#3E3E42" BorderThickness="0,1,0,0" Padding="14,9">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button x:Name="BtnCopyJpg" Content="Copy ảnh JPG" Classes="studio" Padding="12,6" IsEnabled="False" Click="BtnCopyJpg_Click"/>
+          <Button x:Name="BtnCopyPairs" Content="Nhặt cặp RAW + JPG" Classes="gold" Padding="14,6" IsEnabled="False" Click="BtnCopyPairs_Click"/>
+          <Button x:Name="BtnExportTxt" Content="Xuất file (.txt)" Classes="studio" Padding="12,6" IsEnabled="False" Click="BtnExportTxt_Click"/>
+        </StackPanel>
+        <Button Grid.Column="1" Content="Đóng" Classes="studio" Padding="16,6" VerticalAlignment="Center" Click="BtnClose_Click"/>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

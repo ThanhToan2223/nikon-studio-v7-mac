@@ -1,0 +1,136 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AIPhotoManagerPro.Views.ManualSortWindow"
+        Title="Lọc Ảnh RAW + JPG — Nikon Studio"
+        Width="1240" Height="780"
+        MinWidth="960" MinHeight="600"
+        WindowStartupLocation="CenterOwner"
+        Background="#1E1E1E">
+
+  <Grid RowDefinitions="42,*,26">
+    <!-- ==================== 1. TOP STUDIO TOOLBAR (Exact Windows Style) ==================== -->
+    <Border Grid.Row="0" Background="#252526" BorderBrush="#3E3E42" BorderThickness="0,0,0,1" Padding="10,0">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Spacing="2">
+          <Button Classes="toolbar" Click="BtnPrev_Click" ToolTip.Tip="Ảnh trước (↑ / ←)">
+            <TextBlock Text="Trước (↑)"/>
+          </Button>
+          <Button Classes="toolbar" Click="BtnNext_Click" ToolTip.Tip="Ảnh tiếp theo (↓ / →)">
+            <TextBlock Text="Sau (↓)"/>
+          </Button>
+
+          <Border Width="1" Height="18" Background="#3E3E42" Margin="6,0"/>
+
+          <!-- Toggle Pick / Reject / Clear -->
+          <Button x:Name="BtnFlagPick" Classes="toolbar" Click="BtnPick_Click" ToolTip.Tip="Nhấn lần 1 để Chọn, nhấn lần 2 để Bỏ chọn (Phím: C)">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <PathIcon Data="{StaticResource IconCheck}" Width="12" Height="12" Foreground="#4EC9B0"/>
+              <TextBlock x:Name="LblBtnPick" Text="Chọn [C]" FontWeight="SemiBold" Foreground="#4EC9B0"/>
+            </StackPanel>
+          </Button>
+          <Button x:Name="BtnFlagReject" Classes="toolbar" Click="BtnReject_Click" ToolTip.Tip="Nhấn lần 1 để Loại, nhấn lần 2 để Bỏ loại (Phím: X)">
+            <TextBlock x:Name="LblBtnReject" Text="Loại [X]" FontWeight="SemiBold" Foreground="#F44747"/>
+          </Button>
+          <Button Classes="toolbar" Click="BtnUnflag_Click" ToolTip.Tip="Bỏ gắn cờ (Phím: Z)">
+            <TextBlock Text="Bỏ cờ [Z]" Foreground="#CCCCCC"/>
+          </Button>
+
+          <Border Width="1" Height="18" Background="#3E3E42" Margin="6,0"/>
+
+          <Button Classes="toolbar" Click="BtnRotateLeft_Click" ToolTip.Tip="Xoay trái 90°">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <PathIcon Data="{StaticResource IconRotateLeft}" Width="12" Height="12"/>
+              <TextBlock Text="Trái 90°"/>
+            </StackPanel>
+          </Button>
+          <Button Classes="toolbar" Click="BtnRotateRight_Click" ToolTip.Tip="Xoay phải 90°">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <PathIcon Data="{StaticResource IconRotateRight}" Width="12" Height="12"/>
+              <TextBlock Text="Phải 90°"/>
+            </StackPanel>
+          </Button>
+          <Button Classes="toolbar" Click="BtnExif_Click" ToolTip.Tip="Xem thông số EXIF (Phím: F)">
+            <TextBlock Text="EXIF [F]"/>
+          </Button>
+          <Button Classes="toolbar" Click="BtnQuickAi_Click" ToolTip.Tip="Phân tích khuôn mặt &amp; độ nét ảnh hiện tại">
+            <TextBlock Text="Soi Mặt" Foreground="#4EC9B0"/>
+          </Button>
+        </StackPanel>
+
+        <!-- Right Batch Actions -->
+        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="6">
+          <CheckBox x:Name="CbAutoAdvance" Content="Tự qua ảnh" IsChecked="False" FontSize="11.5" Margin="0,0,4,0" ToolTip.Tip="Tự động chuyển sang ảnh kế tiếp sau khi gắn cờ"/>
+          <Button x:Name="BtnExportPicked" Content="Copy Đã Chọn (0)" Classes="studio" Padding="10,5" FontSize="11.5" Click="BtnExportPicked_Click"/>
+          <Button x:Name="BtnDeleteRejected" Content="Xóa Đã Loại (0)" Classes="subtledanger" Padding="10,5" FontSize="11.5" Click="BtnDeleteRejected_Click"/>
+          <Button Content="Xóa cặp (Del)" Classes="danger" Padding="10,5" FontSize="11.5" Click="BtnDeleteCurrent_Click"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- ==================== 2. MAIN SPLIT WORKSPACE ==================== -->
+    <Grid Grid.Row="1" ColumnDefinitions="310,1,*">
+      <!-- LEFT PANEL: Filter & Group List -->
+      <Border Grid.Column="0" Background="#252526">
+        <Grid RowDefinitions="30,Auto,Auto,*">
+          <Border Grid.Row="0" Background="#2D2D30" BorderBrush="#3E3E42" BorderThickness="0,0,0,1" Padding="10,0">
+            <Grid>
+              <TextBlock Text="DANH SÁCH CẶP ẢNH" FontSize="11" FontWeight="Bold" Foreground="#CCCCCC" VerticalAlignment="Center"/>
+              <TextBlock x:Name="LblCounts" Text="0 nhóm" FontSize="11" Foreground="#E6B44C" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            </Grid>
+          </Border>
+
+          <Grid Grid.Row="1" ColumnDefinitions="58,*" Margin="8,8,8,4">
+            <TextBlock Grid.Column="0" Text="Bộ lọc:" FontSize="11.5" Foreground="#9D9D9D" VerticalAlignment="Center"/>
+            <ComboBox Grid.Column="1" x:Name="CmbViewFilter" SelectedIndex="0" HorizontalAlignment="Stretch" SelectionChanged="CmbViewFilter_Changed">
+              <ComboBoxItem Content="Tất cả cặp ảnh"/>
+              <ComboBoxItem Content="Đã Chọn [C]"/>
+              <ComboBoxItem Content="Đã Loại [X]"/>
+              <ComboBoxItem Content="Chưa gắn cờ"/>
+            </ComboBox>
+          </Grid>
+
+          <Grid Grid.Row="2" ColumnDefinitions="58,*" Margin="8,2,8,6">
+            <TextBlock Grid.Column="0" Text="Tìm tên:" FontSize="11.5" Foreground="#9D9D9D" VerticalAlignment="Center"/>
+            <TextBox Grid.Column="1" x:Name="TxtFilter" Watermark="Nhập tên tệp..." TextChanged="TxtFilter_TextChanged"/>
+          </Grid>
+
+          <ListBox Grid.Row="3" x:Name="LstGroups" Background="#18181A" BorderBrush="#3E3E42" BorderThickness="0,1,0,0" SelectionChanged="LstGroups_SelectionChanged">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding DisplayLabel}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </Border>
+
+      <Border Grid.Column="1" Background="#3E3E42"/>
+
+      <!-- RIGHT PANEL: Large Preview -->
+      <Grid Grid.Column="2" Background="#121214">
+        <Viewbox Stretch="Uniform" Margin="10">
+          <Grid>
+            <Image x:Name="ImgMain" Stretch="None"/>
+            <Canvas x:Name="FaceOverlayCanvas" IsHitTestVisible="False"/>
+          </Grid>
+        </Viewbox>
+
+        <Border x:Name="BadgeFlag" IsVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14" Padding="10,5" CornerRadius="3" Background="#CC2EA043">
+          <TextBlock x:Name="LblFlagBadge" Text="ĐÃ CHỌN [C]" FontSize="12.5" FontWeight="Bold" Foreground="White"/>
+        </Border>
+
+        <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="14" Padding="10,5" CornerRadius="3" Background="#CC18181B" BorderBrush="#3E3E42" BorderThickness="1">
+          <TextBlock x:Name="LblImageMeta" Text="" Foreground="#E8E8E8" FontSize="12"/>
+        </Border>
+      </Grid>
+    </Grid>
+
+    <!-- ==================== 3. BOTTOM STATUS BAR ==================== -->
+    <Border Grid.Row="2" Background="#252526" BorderBrush="#3E3E42" BorderThickness="0,1,0,0" Padding="12,0">
+      <Grid>
+        <TextBlock Text="Phím tắt: [C] Chọn / Bỏ chọn  •  [X] Loại / Bỏ loại  •  [Z] Bỏ cờ  •  [↑/↓] Chuyển ảnh  •  [F] EXIF  •  [Del] Xóa cặp" FontSize="11.5" Foreground="#9D9D9D" VerticalAlignment="Center"/>
+        <TextBlock x:Name="LblStatusRight" Text="" FontSize="11.5" Foreground="#E6B44C" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

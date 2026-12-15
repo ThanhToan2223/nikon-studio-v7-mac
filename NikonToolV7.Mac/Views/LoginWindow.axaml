@@ -1,0 +1,180 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AIPhotoManagerPro.Views.LoginWindow"
+        Title="Kích Hoạt Bản Quyền — Nikon Studio for macOS"
+        Width="790" Height="535"
+        CanResize="False"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="36"
+        WindowStartupLocation="CenterScreen"
+        Background="#1C1C1E">
+
+  <Border Background="#1C1C1E" BorderBrush="#38383D" BorderThickness="1">
+    <Grid RowDefinitions="36,*">
+      <!-- ==================== UNIFIED macOS DARK TITLE BAR ==================== -->
+      <Border Grid.Row="0" Background="#232326" BorderBrush="#323236" BorderThickness="0,0,0,1"
+              PointerPressed="TitleBar_PointerPressed">
+        <Grid ColumnDefinitions="Auto,*,Auto" Margin="14,0">
+          <!-- macOS Traffic Lights (shown on Windows preview; hidden on real macOS where native traffic lights appear) -->
+          <StackPanel x:Name="MacTrafficLights" Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Button Width="12" Height="12" Padding="0" CornerRadius="6" Background="#FF5F57" BorderBrush="#E0443E" BorderThickness="0.5"
+                    Cursor="Hand" ToolTip.Tip="Đóng cửa sổ" Click="BtnExit_Click"/>
+            <Button Width="12" Height="12" Padding="0" CornerRadius="6" Background="#FEBC2E" BorderBrush="#D89E24" BorderThickness="0.5"
+                    Cursor="Hand" ToolTip.Tip="Thu nhỏ" Click="BtnMinimize_Click"/>
+            <Border Width="12" Height="12" CornerRadius="6" Background="#3A3A3D" BorderBrush="#48484D" BorderThickness="0.5"/>
+          </StackPanel>
+
+          <!-- Centered macOS Window Title -->
+          <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6" IsHitTestVisible="False">
+            <PathIcon Data="{StaticResource IconApple}" Width="11" Height="11" Foreground="#A1A1A6" VerticalAlignment="Center"/>
+            <TextBlock Text="Nikon Studio Tool V7 — macOS Edition" FontSize="12" FontWeight="SemiBold" Foreground="#C8C8CE" VerticalAlignment="Center"/>
+          </StackPanel>
+
+          <!-- Right Chip: Universal / Silicon -->
+          <Border Grid.Column="2" Background="#2C2C30" BorderBrush="#3E3E44" BorderThickness="1" CornerRadius="9" Padding="8,2" VerticalAlignment="Center" IsHitTestVisible="False">
+            <TextBlock x:Name="LblMacArchBadge" Text="macOS Universal" FontSize="10" FontWeight="SemiBold" Foreground="#98989D"/>
+          </Border>
+        </Grid>
+      </Border>
+
+      <!-- ==================== MAIN 2-COLUMN CONTENT ==================== -->
+      <Grid Grid.Row="1" ColumnDefinitions="290,*">
+        <!-- LEFT COLUMN: macOS SIDEBAR BRAND & SUPPORT -->
+        <Border Grid.Column="0" Background="#161618" BorderBrush="#2C2C30" BorderThickness="0,0,1,0" Padding="24,24,24,18">
+          <Grid RowDefinitions="Auto,Auto,*,Auto,Auto">
+            <Image x:Name="ImgBrandLogo" Grid.Row="0" Width="92" Height="92" Stretch="Uniform" HorizontalAlignment="Center" Margin="0,0,0,12"/>
+
+            <StackPanel Grid.Row="1" HorizontalAlignment="Center" Spacing="6" Margin="0,0,0,16">
+              <TextBlock Text="Nikon Studio Tool" FontSize="19" FontWeight="Bold" Foreground="#F2F2F7" HorizontalAlignment="Center"/>
+
+              <!-- Prominent macOS Edition Pill -->
+              <Border Background="#1B2A40" BorderBrush="#2D4A73" BorderThickness="1" CornerRadius="12" Padding="12,4" HorizontalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                  <PathIcon Data="{StaticResource IconApple}" Width="11" Height="11" Foreground="#5AC8FA" VerticalAlignment="Center"/>
+                  <TextBlock Text="macOS EDITION  •  v7.0" FontSize="10.5" FontWeight="Bold" Foreground="#5AC8FA" VerticalAlignment="Center"/>
+                </StackPanel>
+              </Border>
+
+              <TextBlock Text="Apple Silicon (M1–M4) &amp; Intel Mac" FontSize="11" Foreground="#8E8E93" HorizontalAlignment="Center"/>
+            </StackPanel>
+
+            <StackPanel Grid.Row="2" VerticalAlignment="Center" Spacing="9">
+              <Grid ColumnDefinitions="22,*">
+                <PathIcon Grid.Column="0" Data="{StaticResource IconCheck}" Width="12" Height="12" Foreground="#D99B16" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Text="Quản lý &amp; lọc đồng bộ cặp RAW / JPG" FontSize="12" Foreground="#C7C7CC" VerticalAlignment="Center"/>
+              </Grid>
+              <Grid ColumnDefinitions="22,*">
+                <PathIcon Grid.Column="0" Data="{StaticResource IconCheck}" Width="12" Height="12" Foreground="#D99B16" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Text="Quét trùng lặp dHash &amp; phân loại EXIF" FontSize="12" Foreground="#C7C7CC" VerticalAlignment="Center"/>
+              </Grid>
+              <Grid ColumnDefinitions="22,*">
+                <PathIcon Grid.Column="0" Data="{StaticResource IconCheck}" Width="12" Height="12" Foreground="#D99B16" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Text="Nhặt RAW tự động &amp; đóng dấu ảnh" FontSize="12" Foreground="#C7C7CC" VerticalAlignment="Center"/>
+              </Grid>
+            </StackPanel>
+
+            <!-- Support 24/7 Card -->
+            <Border Grid.Row="3" Background="#202024" BorderBrush="#323238" BorderThickness="1" CornerRadius="8" Margin="0,12,0,12" ClipToBounds="True">
+              <Grid>
+                <Border Width="3" HorizontalAlignment="Left" Background="#D99B16"/>
+                <StackPanel Margin="13,10,11,10" Spacing="4">
+                  <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,0,4">
+                    <PathIcon Data="{StaticResource IconPhone}" Width="11" Height="11" Foreground="#D99B16" VerticalAlignment="Center"/>
+                    <TextBlock Text="HỖ TRỢ KỸ THUẬT 24/7" FontSize="10.5" FontWeight="Bold" Foreground="#D99B16" VerticalAlignment="Center"/>
+                  </StackPanel>
+                  <Grid>
+                    <TextBlock Text="Lập trình viên:" FontSize="11.5" Foreground="#8E8E93"/>
+                    <TextBlock Text="Thanh Toan IT" FontSize="11.5" FontWeight="SemiBold" Foreground="#F2F2F7" HorizontalAlignment="Right"/>
+                  </Grid>
+                  <Grid>
+                    <TextBlock Text="Hotline / Zalo:" FontSize="11.5" Foreground="#8E8E93"/>
+                    <TextBlock Text="0788.982.439" FontFamily="Menlo, Consolas, monospace" FontSize="11.5" FontWeight="Bold" Foreground="#5AC8FA" HorizontalAlignment="Right" Cursor="Hand" PointerPressed="LblZaloSupport_Click"/>
+                  </Grid>
+                  <Grid>
+                    <TextBlock Text="Facebook:" FontSize="11.5" Foreground="#8E8E93"/>
+                    <TextBlock Text="fb.com/10007638632869h" FontSize="11" FontWeight="SemiBold" Foreground="#E6B44C" HorizontalAlignment="Right" Cursor="Hand" PointerPressed="LblFacebookSupport_Click"/>
+                  </Grid>
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <!-- Server Status Pill -->
+            <Border Grid.Row="4" Background="#1D1D20" BorderBrush="#2E2E33" BorderThickness="1" CornerRadius="12" Padding="12,5" HorizontalAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <Ellipse x:Name="DotServerStatus" Width="7" Height="7" Fill="#30D158" VerticalAlignment="Center"/>
+                <TextBlock x:Name="LblServerStatus" Text="Máy chủ bảo mật: Trực tuyến" FontSize="11" Foreground="#AEAEB2" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Border>
+          </Grid>
+        </Border>
+
+        <!-- RIGHT COLUMN: ACTIVATION FORM -->
+        <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto" Margin="34,26,34,26">
+          <StackPanel Grid.Row="0" Margin="0,0,0,18">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Text="Kích Hoạt Hệ Thống" FontSize="22" FontWeight="Bold" Foreground="#F2F2F7" VerticalAlignment="Center"/>
+              <Border Grid.Column="1" Background="#26262A" BorderBrush="#3A3A40" BorderThickness="1" CornerRadius="10" Padding="9,3" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <PathIcon Data="{StaticResource IconApple}" Width="11" Height="11" Foreground="#E6B44C" VerticalAlignment="Center"/>
+                  <TextBlock Text="macOS" FontSize="11" FontWeight="SemiBold" Foreground="#E6B44C" VerticalAlignment="Center"/>
+                </StackPanel>
+              </Border>
+            </Grid>
+            <TextBlock Text="Nhập mã bản quyền để kích hoạt Nikon Studio Tool V7 cho máy Mac của bạn." FontSize="12.5" Foreground="#8E8E93" Margin="0,5,0,0" TextWrapping="Wrap"/>
+          </StackPanel>
+
+          <StackPanel Grid.Row="1" VerticalAlignment="Center">
+            <TextBlock Text="MÃ THIẾT BỊ MAC (HWID)" FontSize="11" FontWeight="Bold" Foreground="#8E8E93" Margin="0,0,0,6"/>
+            <Border Background="#141416" BorderBrush="#333338" BorderThickness="1" CornerRadius="8" Padding="4" Margin="0,0,0,16">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBox x:Name="TxtHwid" Grid.Column="0" IsReadOnly="True" Background="Transparent" BorderThickness="0"
+                         FontFamily="Menlo, Consolas, monospace" FontSize="13" FontWeight="SemiBold" Foreground="#5AC8FA" Padding="10,6"/>
+                <Button x:Name="BtnCopyHwid" Grid.Column="1" Classes="studio" Background="#28282D" BorderBrush="#3C3C44" CornerRadius="6" Padding="12,6" Click="BtnCopyHwid_Click">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <PathIcon Data="{StaticResource IconCopy}" Width="12" Height="12"/>
+                    <TextBlock Text="Sao chép" FontSize="12" FontWeight="SemiBold"/>
+                  </StackPanel>
+                </Button>
+              </Grid>
+            </Border>
+
+            <TextBlock Text="MÃ KÍCH HOẠT BẢN QUYỀN (LICENSE KEY)" FontSize="11" FontWeight="Bold" Foreground="#8E8E93" Margin="0,0,0,6"/>
+            <Border Background="#141416" BorderBrush="#333338" BorderThickness="1" CornerRadius="8" Padding="4" Margin="0,0,0,16">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBox x:Name="TxtLicenseKey" Grid.Column="0" Background="Transparent" BorderThickness="0"
+                         FontFamily="Menlo, Consolas, monospace" FontSize="13.5" FontWeight="SemiBold" Foreground="#F2F2F7"
+                         Watermark="Nhập hoặc dán mã khóa kích hoạt tại đây..." Padding="10,6"/>
+                <Button Grid.Column="1" Classes="studio" Background="#28282D" BorderBrush="#3C3C44" CornerRadius="6" Padding="12,6" Click="BtnPasteKey_Click">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <PathIcon Data="{StaticResource IconPaste}" Width="12" Height="12"/>
+                    <TextBlock Text="Dán mã" FontSize="12" FontWeight="SemiBold"/>
+                  </StackPanel>
+                </Button>
+              </Grid>
+            </Border>
+
+            <Border x:Name="StatusCardBorder" Background="#161619" BorderBrush="#2E2E34" BorderThickness="1" CornerRadius="8" Padding="14,12">
+              <Grid ColumnDefinitions="26,*">
+                <PathIcon x:Name="IconStatus" Grid.Column="0" Data="{StaticResource IconInfo}" Width="16" Height="16" Foreground="#5AC8FA" VerticalAlignment="Top" Margin="0,2,0,0"/>
+                <StackPanel Grid.Column="1">
+                  <TextBlock x:Name="LblSystemStatus" Text="Chưa xác thực bản quyền" FontSize="12.5" FontWeight="Bold" Foreground="#F2F2F7"/>
+                  <TextBlock x:Name="LblVerifyStatus" Text="Nhập mã khóa và nhấn 'Kích Hoạt Hệ Thống' để xác thực với máy chủ." FontSize="11.5" Foreground="#8E8E93" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+              </Grid>
+            </Border>
+          </StackPanel>
+
+          <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,18,0,0">
+            <Button Content="Thoát" Classes="studio" Background="#28282D" BorderBrush="#3C3C44" CornerRadius="7" Padding="20,9" FontSize="13" Click="BtnExit_Click"/>
+            <Button x:Name="BtnVerify" Classes="gold" CornerRadius="7" Padding="22,9" FontSize="13" Click="BtnVerify_Click">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Data="{StaticResource IconLock}" Width="13" Height="13" Foreground="#141414"/>
+                <TextBlock Text="Kích Hoạt Hệ Thống" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Grid>
+      </Grid>
+    </Grid>
+  </Border>
+</Window>

@@ -1,0 +1,24 @@
+HƯỚNG DẪN CÀI ĐẶT WEB CHỌN ẢNH LƯU TRÊN GOOGLE DRIVE ADMIN (HOST 0 MB ẢNH)
+==========================================================================
+
+PHẦN 1: CÀI ĐẶT GOOGLE DRIVE UPLOADER (30 GIÂY - MIỄN PHÍ 100%)
+1. Đăng nhập tài khoản Google Drive của Admin, mở: https://script.google.com/
+2. Bấm "Dự án mới" (New Project).
+3. Mở file "GoogleAppsScript_Drive.gs" trong thư mục này, copy toàn bộ dán đè vào và bấm Lưu (Ctrl+S).
+4. Bấm "Triển khai" (Deploy) -> "Tạo lượt triển khai mới" (New deployment):
+   - Chọn loại (Select type): Ứng dụng web (Web app)
+   - Thực thi dưới tư cách (Execute as): Tôi (Me)
+   - Ai có quyền truy cập (Who has access): Bất kỳ ai (Anyone)
+5. Bấm Triển khai -> Cấp quyền Google Drive (nếu hiện cảnh báo "Ứng dụng chưa xác minh", chọn Nâng cao -> Đi tới...).
+6. Copy link Web App (dạng https://script.google.com/macros/s/.../exec) và dán vào ô "Google Apps Script URL" trên phần mềm Nikon Studio Tool!
+
+PHẦN 2: UP FILE LÊN HOSTING (1 PHÚT - KHÔNG CẦN DATABASE)
+1. Vào File Manager của hosting (ví dụ: rolieu.io.vn -> public_html).
+2. Tạo thư mục "chon_anh" và upload duy nhất file "index.php" vào: public_html/chon_anh/index.php
+3. Nhập địa chỉ https://rolieu.io.vn/chon_anh/ vào phần mềm Nikon Studio Tool.
+
+KẾT QUẢ:
+- 100% ảnh preview nằm trên Google Drive của Admin.
+- Hosting chỉ lưu danh sách tên file vài KB -> không bao giờ đầy dung lượng hay nặng server!
+- Tắt máy tính khách vẫn mở link chọn ảnh Wedding 24/7.
+- Bấm "Xóa Link" trên phần mềm -> tự xóa trên Web và đưa thư mục ảnh trên Drive vào thùng rác!

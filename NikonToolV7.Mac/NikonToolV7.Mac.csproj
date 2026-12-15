@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <RuntimeIdentifiers>win-x64;osx-arm64;osx-x64</RuntimeIdentifiers>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+    <NoWarn>$(NoWarn);AVLN3001</NoWarn>
+    <AssemblyName>AIPhotoManagerPro</AssemblyName>
+    <RootNamespace>AIPhotoManagerPro</RootNamespace>
+    <ApplicationIcon>..\hinh\logo1.ico</ApplicationIcon>
+    <Version>7.0.0</Version>
+    <Authors>Thanh Toan IT - Nikon Pro Studio</Authors>
+    <Product>Nikon Studio Tool V7 - macOS Edition</Product>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="NikonToolV7.Core\**" />
+    <EmbeddedResource Remove="NikonToolV7.Core\**" />
+    <None Remove="NikonToolV7.Core\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="NikonToolV7.Core\NikonToolV7.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="..\hinh\**\*.*" Link="hinh\%(RecursiveDir)%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\web_chon_anh\**\*.*" Link="web_chon_anh\%(RecursiveDir)%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.2.5" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.2.5" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.5" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.2.5" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="11.2.5" />
+    <PackageReference Include="SkiaSharp" Version="2.88.9" />
+  </ItemGroup>
+
+</Project>

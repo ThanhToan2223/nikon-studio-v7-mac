@@ -1,0 +1,94 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AIPhotoManagerPro.Views.WatermarkExportWindow"
+        Title="Đóng Dấu Watermark — Nikon Studio"
+        Width="1240" Height="800"
+        WindowStartupLocation="CenterOwner"
+        Background="#1E1E22">
+
+  <Grid ColumnDefinitions="380,*" Margin="14">
+    <!-- Left Settings Panel -->
+    <Border Grid.Column="0" Classes="card" Padding="14" Margin="0,0,12,0">
+      <ScrollViewer>
+        <StackPanel Spacing="10">
+          <TextBlock Text="ĐÓNG DẤU WATERMARK" FontSize="13.5" FontWeight="Bold" Foreground="#E6B44C"/>
+
+          <TextBlock Text="Nội dung chữ Watermark:" FontWeight="SemiBold"/>
+          <TextBox x:Name="TxtWatermark" Text="© STUDIO PROOF - ANH XEM THU" TextChanged="OptionChanged"/>
+
+          <TextBlock Text="Logo PNG (tùy chọn):" FontWeight="SemiBold"/>
+          <Grid ColumnDefinitions="*,Auto,Auto">
+            <TextBox Grid.Column="0" x:Name="TxtLogoPath" Watermark="Chưa chọn logo..." IsReadOnly="True"/>
+            <Button Grid.Column="1" Content="Chọn" Classes="studio" Margin="6,0,0,0" Click="BtnPickLogo_Click"/>
+            <Button Grid.Column="2" Content="✖" Classes="studio" Margin="4,0,0,0" Click="BtnClearLogo_Click"/>
+          </Grid>
+
+          <TextBlock Text="Vị trí đóng dấu:" FontWeight="SemiBold"/>
+          <ComboBox x:Name="CmbPosition" SelectedIndex="4" HorizontalAlignment="Stretch" SelectionChanged="OptionChanged">
+            <ComboBoxItem Content="Góc dưới phải"/>
+            <ComboBoxItem Content="Góc dưới trái"/>
+            <ComboBoxItem Content="Chính giữa ảnh"/>
+            <ComboBoxItem Content="Chéo đơn giữa ảnh"/>
+            <ComboBoxItem Content="Lưới chéo toàn ảnh (Chống tải trộm)"/>
+          </ComboBox>
+
+          <TextBlock Text="Màu chữ Watermark:" FontWeight="SemiBold"/>
+          <ComboBox x:Name="CmbColor" SelectedIndex="0" HorizontalAlignment="Stretch" SelectionChanged="OptionChanged">
+            <ComboBoxItem Content="Trắng tinh (White)"/>
+            <ComboBoxItem Content="Vàng Studio (Nikon Gold)"/>
+            <ComboBoxItem Content="Đen than (Dark)"/>
+            <ComboBoxItem Content="Bạc sáng (Silver)"/>
+          </ComboBox>
+
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="Độ đậm (Opacity):" FontWeight="SemiBold"/>
+            <TextBlock Grid.Column="1" x:Name="LblOpacity" Text="55%" Foreground="#F4C150"/>
+          </Grid>
+          <Slider x:Name="SldOpacity" Minimum="10" Maximum="100" Value="55" PropertyChanged="SliderChanged"/>
+
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="Kích thước chữ/logo (Scale):" FontWeight="SemiBold"/>
+            <TextBlock Grid.Column="1" x:Name="LblScale" Text="100%" Foreground="#F4C150"/>
+          </Grid>
+          <Slider x:Name="SldScale" Minimum="50" Maximum="200" Value="100" PropertyChanged="SliderChanged"/>
+
+          <TextBlock Text="Kích thước cạnh dài khi xuất:" FontWeight="SemiBold"/>
+          <ComboBox x:Name="CmbMaxDim" SelectedIndex="1" HorizontalAlignment="Stretch">
+            <ComboBoxItem Content="Giữ nguyên kích thước gốc"/>
+            <ComboBoxItem Content="1920 px (Full HD gửi khách)"/>
+            <ComboBoxItem Content="1600 px (Nhẹ, gửi Zalo/Web)"/>
+            <ComboBoxItem Content="1200 px (Siêu nhẹ)"/>
+          </ComboBox>
+
+          <CheckBox x:Name="CbStampName" Content="Đóng thêm mã tên tệp ở góc ảnh (dễ gửi mã)" IsChecked="True" IsCheckedChanged="OptionChanged"/>
+          <CheckBox x:Name="CbIncludeRaw" Content="Xử lý cả ảnh RAW chưa có JPG đi kèm" IsChecked="True"/>
+
+          <Button Content="Xem thử" Classes="studio" HorizontalAlignment="Stretch" Click="BtnRefreshPreview_Click"/>
+          <Button x:Name="BtnExportAll" Content="Xuất Watermark" Classes="gold" Height="34" HorizontalAlignment="Stretch" Click="BtnExportAll_Click"/>
+          <ProgressBar x:Name="PbExport" Minimum="0" Maximum="100" Value="0" Height="7" Foreground="#D99B16"/>
+          <TextBlock x:Name="LblExportStatus" Text="Sẵn sàng xuất ảnh đóng dấu." Foreground="#A5A5AE" FontSize="12" TextWrapping="Wrap"/>
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+
+    <!-- Right Live Preview -->
+    <Border Grid.Column="1" Classes="card" Padding="12">
+      <Grid RowDefinitions="Auto,*,Auto">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+          <TextBlock Grid.Column="0" Text="XEM TRƯỚC TRỰC TIẾP" FontWeight="Bold" Foreground="#E6B44C" VerticalAlignment="Center"/>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+            <Button Content="Ảnh trước" Classes="studio" Click="BtnPrevSample_Click"/>
+            <Button Content="Ảnh sau" Classes="studio" Click="BtnNextSample_Click"/>
+            <Button Content="Đóng" Classes="studio" Click="BtnClose_Click"/>
+          </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" Background="#101012" CornerRadius="6" BorderBrush="#34343B" BorderThickness="1">
+          <Image x:Name="ImgPreview" Stretch="Uniform" Margin="8"/>
+        </Border>
+
+        <TextBlock Grid.Row="2" x:Name="LblSampleName" Text="" Foreground="#A5A5AE" Margin="0,8,0,0"/>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

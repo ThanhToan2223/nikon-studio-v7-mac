@@ -1,0 +1,70 @@
+name: Build macOS (.dmg & .zip) - Nikon Studio Tool V7
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Tên phiên bản (ví dụ: v7.0.0)'
+        required: false
+        default: 'v7.0.0'
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    name: Build macOS (${{ matrix.label }})
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: osx-arm64
+            label: AppleSilicon_M1-M4
+          - rid: osx-x64
+            label: Intel
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Build .app, .dmg and Auto-Update .zip (${{ matrix.rid }})
+        run: |
+          sed -i '' 's/\r$//' "NikonToolV7.Mac/Packaging/build_macos_app.sh"
+          chmod +x "NikonToolV7.Mac/Packaging/build_macos_app.sh"
+          "./NikonToolV7.Mac/Packaging/build_macos_app.sh" "${{ matrix.rid }}"
+
+      - name: Upload DMG & Auto-Update ZIP artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nikon_Studio_Tool_V7_macOS_${{ matrix.label }}
+          path: |
+            NikonToolV7.Mac/dist/Nikon_Studio_Tool_V7_macOS_${{ matrix.label }}.dmg
+            NikonToolV7.Mac/dist/Nikon_Studio_Tool_V7_macOS_${{ matrix.label }}.zip
+          if-no-files-found: error
+
+  publish-release:
+    name: Tạo GitHub Release (khi push tag v*)
+    needs: build-macos
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all macOS artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release_files
+          merge-multiple: true
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release_files/*
+          generate_release_notes: true

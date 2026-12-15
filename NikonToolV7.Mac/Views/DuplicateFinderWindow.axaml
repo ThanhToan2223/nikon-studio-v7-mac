@@ -1,0 +1,82 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AIPhotoManagerPro.Views.DuplicateFinderWindow"
+        Title="Tìm Ảnh Trùng Lặp — Nikon Studio"
+        Width="1240" Height="780"
+        WindowStartupLocation="CenterOwner"
+        Background="#1E1E1E">
+
+  <Grid RowDefinitions="42,Auto,*,26">
+    <Border Grid.Row="0" Background="#252526" BorderBrush="#3E3E42" BorderThickness="0,0,0,1" Padding="12,0">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Grid.Column="0" Text="TÌM ẢNH TRÙNG LẶP" FontSize="13" FontWeight="Bold" Foreground="#E6B44C" VerticalAlignment="Center"/>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Button x:Name="BtnScan" Content="Quét trùng" Classes="gold" Click="BtnScan_Click"/>
+          <Button x:Name="BtnDeleteMarked" Content="Xóa Đã Chọn (0)" Classes="danger" Click="BtnDeleteMarked_Click"/>
+          <Button Content="Đóng" Classes="studio" Click="BtnClose_Click"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Border Grid.Row="1" Background="#202022" BorderBrush="#3E3E42" BorderThickness="0,0,0,1" Padding="12,7">
+      <Grid ColumnDefinitions="Auto,190,Auto,*,Auto">
+        <TextBlock Grid.Column="0" Text="Độ tương đồng:" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="12"/>
+        <Slider Grid.Column="1" x:Name="SldThreshold" Minimum="75" Maximum="100" Value="90" VerticalAlignment="Center" PropertyChanged="SldThreshold_Changed"/>
+        <TextBlock Grid.Column="2" x:Name="LblThreshold" Text="90%" FontWeight="Bold" Foreground="#E6B44C" VerticalAlignment="Center" Margin="8,0,18,0"/>
+        <StackPanel Grid.Column="3" VerticalAlignment="Center" Spacing="3">
+          <TextBlock x:Name="LblStatus" Text="Nhấn 'Quét trùng' để phân tích. Nhấn vào ảnh lần 1 để chọn xóa, lần 2 để bỏ chọn." Foreground="#B5B5BD" FontSize="12"/>
+          <ProgressBar x:Name="PbScan" Minimum="0" Maximum="100" Value="0" Height="5" Foreground="#D99B16"/>
+        </StackPanel>
+        <CheckBox Grid.Column="4" x:Name="CbDeleteLinkedRaw" Content="Xóa kèm RAW" IsChecked="True" Margin="12,0,0,0" VerticalAlignment="Center"/>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="2" ColumnDefinitions="255,1,*">
+      <Border Grid.Column="0" Background="#252526">
+        <ListBox x:Name="LstGroups" Background="#18181A" SelectionChanged="LstGroups_SelectionChanged">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <StackPanel Margin="4,4">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding MatchBadgeText}" Foreground="#E6B44C" FontWeight="Bold"/>
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="#FFFFFF"/>
+                </DockPanel>
+                <TextBlock Text="{Binding Subtitle}" FontSize="11.5" Foreground="#9D9D9D"/>
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Border>
+
+      <Border Grid.Column="1" Background="#3E3E42"/>
+
+      <ScrollViewer Grid.Column="2" Padding="10">
+        <ItemsControl x:Name="ItemsDuplicates">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel Orientation="Horizontal"/>
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Width="285" Margin="6" Padding="9" Background="#252526" BorderBrush="#3E3E42" BorderThickness="1" CornerRadius="3" Cursor="Hand" PointerPressed="Card_PointerPressed">
+                <StackPanel Spacing="6">
+                  <Border Height="185" Background="#121214" CornerRadius="2" ClipToBounds="True">
+                    <Image Source="{Binding Thumbnail}" Stretch="Uniform"/>
+                  </Border>
+                  <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Text="{Binding DimensionsText}" FontSize="11.5" Foreground="#9D9D9D"/>
+                  <CheckBox Content="Chọn xóa tệp này" IsChecked="{Binding IsMarkedForDeletion, Mode=TwoWay}" Foreground="#F44747" IsCheckedChanged="ItemCheck_Changed"/>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Grid>
+
+    <Border Grid.Row="3" Background="#252526" BorderBrush="#3E3E42" BorderThickness="0,1,0,0" Padding="12,0">
+      <TextBlock x:Name="LblFooter" Text="Nhấn vào khung ảnh lần 1 để chọn xóa, nhấn lần 2 để bỏ chọn. Hệ thống tự giữ bản dung lượng lớn nhất." Foreground="#9D9D9D" FontSize="11.5" VerticalAlignment="Center"/>
+    </Border>
+  </Grid>
+</Window>

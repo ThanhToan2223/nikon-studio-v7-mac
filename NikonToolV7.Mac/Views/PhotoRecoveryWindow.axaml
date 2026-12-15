@@ -1,0 +1,95 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AIPhotoManagerPro.Views.PhotoRecoveryWindow"
+        Title="Khôi Phục Ảnh (Read-Only) — Nikon Studio"
+        Width="1320" Height="840"
+        WindowStartupLocation="CenterOwner"
+        Background="#1E1E22">
+
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="14">
+    <!-- Top Header -->
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+      <StackPanel Grid.Column="0" Spacing="2">
+        <TextBlock Text="KHÔI PHỤC ẢNH (READ-ONLY)" FontSize="13.5" FontWeight="Bold" Foreground="#E6B44C"/>
+        <TextBlock Text="Cam kết 100% CHỈ ĐỌC — Không ghi bất kỳ byte nào lên thẻ nhớ/ổ nguồn khi quét." Foreground="#A5A5AE" FontSize="12"/>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <Border x:Name="BadgeAdmin" Background="#3B2324" BorderBrush="#D13438" BorderThickness="1" CornerRadius="4" Padding="10,5">
+          <TextBlock x:Name="LblAdminStatus" Text="Chưa có quyền Admin" FontSize="12" Foreground="#FCA5A5"/>
+        </Border>
+        <Button x:Name="BtnRunAsAdmin" Content="Quyền Admin" Classes="danger" Click="BtnRunAsAdmin_Click"/>
+        <Button Content="Đóng" Classes="studio" Click="BtnClose_Click"/>
+      </StackPanel>
+    </Grid>
+
+    <!-- Scan Control Bar -->
+    <Border Grid.Row="1" Classes="card" Padding="12" Margin="0,0,0,10">
+      <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto">
+        <WrapPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Text="Ổ đĩa / Thẻ nhớ:" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="SemiBold"/>
+          <ComboBox x:Name="CmbDrives" Width="340" Margin="0,0,8,0"/>
+          <Button Content="Làm mới" ToolTip.Tip="Làm mới danh sách ổ đĩa" Classes="studio" Margin="0,0,14,0" Click="BtnRefreshDrives_Click"/>
+
+          <TextBlock Text="Chế độ quét:" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="SemiBold"/>
+          <ComboBox x:Name="CmbScanMode" Width="250" SelectedIndex="0">
+            <ComboBoxItem Content="1. Thùng rác (Trash / Recycle Bin)"/>
+            <ComboBoxItem Content="2. Bảng tệp (exFAT / FAT32 / NTFS)"/>
+            <ComboBoxItem Content="3. Quét sâu Sector (Thẻ Format)"/>
+          </ComboBox>
+        </WrapPanel>
+
+        <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="6">
+          <Button x:Name="BtnStartScan" Content="Quét ảnh" Classes="gold" Click="BtnStartScan_Click"/>
+          <Button x:Name="BtnStopScan" Content="Dừng" Classes="studio" IsEnabled="False" Click="BtnStopScan_Click"/>
+        </StackPanel>
+
+        <Grid Grid.Row="1" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto" Margin="0,10,0,0">
+          <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,14,0">
+            <TextBlock x:Name="LblScanStatus" Text="Chọn thẻ nhớ hoặc ổ đĩa cần cứu ảnh rồi nhấn 'Bắt đầu quét'." Foreground="#C8C8D0" FontSize="12"/>
+            <ProgressBar x:Name="PbScan" Minimum="0" Maximum="100" Value="0" Height="7" Foreground="#D99B16"/>
+          </StackPanel>
+
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <Button Content="Chọn hết" Classes="studio" Click="BtnSelectAll_Click"/>
+            <Button Content="Bỏ chọn" Classes="studio" Click="BtnUnselectAll_Click"/>
+            <ComboBox x:Name="CmbSaveOrg" Width="170" SelectedIndex="1">
+              <ComboBoxItem Content="Lưu chung thư mục"/>
+              <ComboBoxItem Content="Tách RAW / JPG"/>
+              <ComboBoxItem Content="Giữ thư mục gốc"/>
+            </ComboBox>
+            <Button x:Name="BtnRecoverSelected" Content="Khôi phục" Classes="success" Click="BtnRecoverSelected_Click"/>
+          </StackPanel>
+        </Grid>
+      </Grid>
+    </Border>
+
+    <!-- Results Grid + Full Preview -->
+    <Grid Grid.Row="2" ColumnDefinitions="*,360">
+      <DataGrid Grid.Column="0" x:Name="GridRecovered" AutoGenerateColumns="False" IsReadOnly="False" SelectionChanged="GridRecovered_SelectionChanged" DoubleTapped="GridRecovered_DoubleTapped" Margin="0,0,10,0">
+        <DataGrid.Columns>
+          <DataGridCheckBoxColumn Header="Cứu" Binding="{Binding IsSelected}" Width="56"/>
+          <DataGridTextColumn Header="Tên tệp" Binding="{Binding FileName}" IsReadOnly="True" Width="*"/>
+          <DataGridTextColumn Header="Định dạng" Binding="{Binding ExtUpper}" IsReadOnly="True" Width="75"/>
+          <DataGridTextColumn Header="Dung lượng" Binding="{Binding SizeText}" IsReadOnly="True" Width="90"/>
+          <DataGridTextColumn Header="Kích thước" Binding="{Binding DimensionsText}" IsReadOnly="True" Width="115"/>
+          <DataGridTextColumn Header="Nguồn tìm thấy" Binding="{Binding ShortSourceBadge}" IsReadOnly="True" Width="110"/>
+          <DataGridTextColumn Header="Thời gian" Binding="{Binding DeletedTimeText}" IsReadOnly="True" Width="125"/>
+        </DataGrid.Columns>
+      </DataGrid>
+
+      <Border Grid.Column="1" Classes="card" Padding="12">
+        <Grid RowDefinitions="Auto,280,*">
+          <TextBlock Grid.Row="0" Text="XEM TRƯỚC TỆP CẦN KHÔI PHỤC (RAM ONLY)" FontSize="11.5" FontWeight="Bold" Foreground="#F4C150" Margin="0,0,0,8"/>
+          <Border Grid.Row="1" Background="#101012" CornerRadius="6" BorderBrush="#34343B" BorderThickness="1">
+            <Image x:Name="ImgPreview" Stretch="Uniform" Margin="6"/>
+          </Border>
+          <ScrollViewer Grid.Row="2" Margin="0,10,0,0">
+            <TextBlock x:Name="LblPreviewInfo" Text="Chọn một ảnh trong danh sách bên trái để xem trước dữ liệu đọc trực tiếp trên RAM." TextWrapping="Wrap" Foreground="#C8C8D0" FontSize="12.5" LineHeight="19"/>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <TextBlock Grid.Row="3" x:Name="LblFooter" Text="Lưu ý trên macOS: Để quét trực tiếp thẻ nhớ ở chế độ 2 hoặc 3 (/dev/rdisk*), hãy cấp quyền Admin hoặc bật Full Disk Access trong System Settings." Foreground="#9D9D9D" FontSize="12" Margin="0,8,0,0"/>
+  </Grid>
+</Window>

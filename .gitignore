@@ -1,0 +1,30 @@
+# Build, release & packaging outputs
+bin/
+obj/
+dist/
+publish/
+BAN_PHAT_HANH_V7/
+NikonToolV7.Mac/bin/
+NikonToolV7.Mac/obj/
+NikonToolV7.Mac/dist/
+NikonToolV7.Mac/NikonToolV7.Core/bin/
+NikonToolV7.Mac/NikonToolV7.Core/obj/
+__pycache__/
+
+# Large binaries & archives (GitHub 100MB limit)
+*.exe
+*.zip
+*.dmg
+*.pkg
+*.msi
+
+# Local IDE / OS / temp files
+.vs/
+*.user
+*.suo
+Thumbs.db
+.DS_Store
+_RAC_TAM/
+license_key.txt
+.welcome_shown
+.dismissed_notif

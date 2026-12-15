@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>Nikon Studio Tool V7</string>
+    <key>CFBundleDisplayName</key>
+    <string>Nikon Studio Tool V7</string>
+    <key>CFBundleIdentifier</key>
+    <string>vn.thanhtoanit.nikonstudiotool.v7</string>
+    <key>CFBundleVersion</key>
+    <string>7.0.0</string>
+    <key>CFBundleShortVersionString</key>
+    <string>7.0.0</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleExecutable</key>
+    <string>AIPhotoManagerPro</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>12.0</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.photography</string>
+    <key>NSHumanReadableCopyright</key>
+    <string>Copyright © 2026 Thanh Toan IT - Nikon Pro Studio</string>
+    <key>NSDesktopFolderUsageDescription</key>
+    <string>Nikon Studio Tool V7 cần quyền truy cập thư mục Desktop để quản lý, lọc và xuất ảnh.</string>
+    <key>NSDocumentsFolderUsageDescription</key>
+    <string>Nikon Studio Tool V7 cần quyền truy cập thư mục Documents để quản lý và sắp xếp ảnh.</string>
+    <key>NSDownloadsFolderUsageDescription</key>
+    <string>Nikon Studio Tool V7 cần quyền truy cập thư mục Downloads để quản lý ảnh.</string>
+    <key>NSRemovableVolumesUsageDescription</key>
+    <string>Nikon Studio Tool V7 cần quyền truy cập thẻ nhớ và ổ cứng ngoài để lọc, sao lưu và cứu ảnh.</string>
+</dict>
+</plist>

@@ -1,0 +1,84 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AIPhotoManagerPro.Views.SmartQualityFilterWindow"
+        Title="Lọc Ảnh Nét &amp; Khuôn Mặt — Nikon Studio"
+        Width="1280" Height="800"
+        WindowStartupLocation="CenterOwner"
+        Background="#1E1E1E">
+
+  <Grid RowDefinitions="42,Auto,*,26">
+    <Border Grid.Row="0" Background="#252526" BorderBrush="#3E3E42" BorderThickness="0,0,0,1" Padding="12,0">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <TextBlock Text="LỌC ẢNH NÉT &amp; KHUÔN MẶT" FontSize="13" FontWeight="Bold" Foreground="#E6B44C"/>
+          <TextBlock x:Name="LblSummary" Text="Chưa quét" Foreground="#9D9D9D" FontSize="12" VerticalAlignment="Center"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Button x:Name="BtnStartScan" Content="Quét ảnh" Classes="gold" Click="BtnStartScan_Click"/>
+          <Button x:Name="BtnStopScan" Content="Dừng" Classes="studio" IsEnabled="False" Click="BtnStopScan_Click"/>
+          <Button Content="Copy Đạt" Classes="success" Click="BtnExportGood_Click"/>
+          <Button x:Name="BtnDeleteSelected" Content="Xóa Đã Chọn (0)" Classes="danger" Click="BtnDeleteFiltered_Click"/>
+          <Button Content="Đóng" Classes="studio" Click="BtnClose_Click"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Border Grid.Row="1" Background="#202022" BorderBrush="#3E3E42" BorderThickness="0,0,0,1" Padding="12,7">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <ComboBox Grid.Column="0" x:Name="CmbCategory" Width="230" SelectedIndex="0" SelectionChanged="CmbCategory_Changed">
+          <ComboBoxItem Content="Tất cả ảnh"/>
+          <ComboBoxItem Content="Ảnh đạt chuẩn"/>
+          <ComboBoxItem Content="Nhắm mắt"/>
+          <ComboBoxItem Content="Quay mặt / Lệch mắt"/>
+          <ComboBoxItem Content="Ảnh mờ / Out nét"/>
+          <ComboBoxItem Content="Cháy sáng / Quá tối"/>
+          <ComboBoxItem Content="Không có khuôn mặt"/>
+        </ComboBox>
+
+        <StackPanel Grid.Column="1" Margin="14,0" VerticalAlignment="Center" Spacing="3">
+          <TextBlock x:Name="LblScanStatus" Text="Nhấn 'Quét ảnh' để phân tích mắt, hướng mặt, độ nét và ánh sáng." FontSize="12" Foreground="#B5B5BD"/>
+          <ProgressBar x:Name="PbScan" Minimum="0" Maximum="100" Value="0" Height="5" Foreground="#D99B16"/>
+        </StackPanel>
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Button Content="Chọn nhóm lọc" Classes="studio" Click="BtnSelectFiltered_Click"/>
+          <Button Content="Bỏ chọn" Classes="studio" Click="BtnUnselectAll_Click"/>
+          <CheckBox x:Name="CbIncludeLinkedRaw" Content="Kèm RAW" IsChecked="True" Margin="6,0,0,0" VerticalAlignment="Center"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="2" ColumnDefinitions="570,1,*">
+      <DataGrid Grid.Column="0" x:Name="GridAiResults" AutoGenerateColumns="False" IsReadOnly="False"
+                SelectionChanged="GridAiResults_SelectionChanged"
+                DoubleTapped="GridAiResults_DoubleTapped">
+        <DataGrid.Columns>
+          <DataGridCheckBoxColumn Header="Chọn" Binding="{Binding IsSelected}" Width="54"/>
+          <DataGridTextColumn Header="Tên tệp" Binding="{Binding FileName}" IsReadOnly="True" Width="*"/>
+          <DataGridTextColumn Header="Đánh giá" Binding="{Binding Verdict}" IsReadOnly="True" Width="155"/>
+          <DataGridTextColumn Header="Mặt" Binding="{Binding FaceCountText}" IsReadOnly="True" Width="48"/>
+          <DataGridTextColumn Header="Nét" Binding="{Binding SharpnessText}" IsReadOnly="True" Width="58"/>
+          <DataGridTextColumn Header="Sáng" Binding="{Binding BrightnessText}" IsReadOnly="True" Width="54"/>
+        </DataGrid.Columns>
+      </DataGrid>
+
+      <Border Grid.Column="1" Background="#3E3E42"/>
+
+      <Grid Grid.Column="2" RowDefinitions="*,Auto" Background="#121214">
+        <Viewbox Grid.Row="0" Stretch="Uniform" Margin="10">
+          <Grid>
+            <Image x:Name="ImgPreview" Stretch="None"/>
+            <Canvas x:Name="FaceOverlayCanvas" IsHitTestVisible="False"/>
+          </Grid>
+        </Viewbox>
+        <Border Grid.Row="1" Background="#252526" Padding="12,8" BorderBrush="#3E3E42" BorderThickness="0,1,0,0">
+          <TextBlock x:Name="LblDetail" Text="Chọn một ảnh bên trái để xem vùng nhận diện mặt. Nhấn Space / C hoặc nhấp đúp để Chọn / Bỏ chọn." Foreground="#D0D0D8" FontSize="12" TextWrapping="Wrap"/>
+        </Border>
+      </Grid>
+    </Grid>
+
+    <Border Grid.Row="3" Background="#252526" BorderBrush="#3E3E42" BorderThickness="0,1,0,0" Padding="12,0">
+      <TextBlock Text="Phím tắt: [Space / C] Chọn lần 1 — Bỏ chọn lần 2  •  [Double-click] Toggle chọn dòng ảnh" Foreground="#9D9D9D" FontSize="11.5" VerticalAlignment="Center"/>
+    </Border>
+  </Grid>
+</Window>

@@ -1,0 +1,37 @@
+{
+  "name": "avalonia-xaml-helper",
+  "displayName": "Thanh Toan IT — Smart Run, Fix & Package",
+  "description": "Bộ 3 nút thông minh trên thanh trạng thái Antigravity IDE (Fix Lỗi Đỏ, Chạy Code, Đóng Gói) tự nhận diện đúng thư mục/project đang mở (C#/.NET/Avalonia/WPF, PHP, Python, Node.js, PowerShell, HTML).",
+  "version": "1.2.0",
+  "publisher": "thanhtoanit",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "thanhtoanit.fixAvaloniaRed",
+        "title": "Smart Helper: Tự nhận diện & Fix Lỗi Đỏ (C# / XAML / PHP / TS / Python)"
+      },
+      {
+        "command": "thanhtoanit.runMacV7",
+        "title": "Smart Helper: Tự nhận diện & Chạy Project / File đang mở"
+      },
+      {
+        "command": "thanhtoanit.pickAndRun",
+        "title": "Smart Helper: Chọn Project trong Workspace để chạy..."
+      },
+      {
+        "command": "thanhtoanit.packageMacV7",
+        "title": "Smart Helper: Tự nhận diện & Đóng gói / Build Project đang mở"
+      }
+    ]
+  }
+}
