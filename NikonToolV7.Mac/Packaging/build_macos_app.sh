@@ -38,6 +38,7 @@ dotnet publish "$PROJECT_DIR/NikonToolV7.Mac.csproj" \
   -c Release \
   -r "$RID" \
   --self-contained true \
+  -p:TargetMacArch="$RID" \
   -p:DebugType=None \
   -p:DebugSymbols=false \
   -o "$PUBLISH_DIR"

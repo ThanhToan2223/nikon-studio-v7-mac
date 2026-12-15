@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 using AIPhotoManagerPro.Models;
@@ -256,83 +257,365 @@ namespace AIPhotoManagerPro.Views
     {
         public WelcomeWindow()
         {
-            Title = "Chào mừng đến với Nikon Studio Tool V7 (macOS Edition)";
-            Width = 600;
-            Height = 460;
+            Title = "Chào mừng đến với Nikon Studio Tool V7 — macOS Edition";
+            Width = 650;
+            Height = 560;
             CanResize = false;
+            ExtendClientAreaToDecorationsHint = true;
+            ExtendClientAreaTitleBarHeightHint = 36;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
-            Background = UiTheme.BgMain;
+            Background = UiTheme.Brush("#1C1C1E");
             UiTheme.SetWindowIcon(this);
 
-            var root = new Grid
-            {
-                RowDefinitions = new RowDefinitions("Auto,*,Auto"),
-                Margin = new Thickness(24)
-            };
+            bool isMac = PlatformHelper.IsMacOS;
+            ExtendClientAreaChromeHints = isMac
+                ? ExtendClientAreaChromeHints.PreferSystemChrome
+                : ExtendClientAreaChromeHints.NoChrome;
 
-            var header = new StackPanel { Spacing = 6, Margin = new Thickness(0, 0, 0, 14) };
-            header.Children.Add(new TextBlock
-            {
-                Text = "NIKON STUDIO TOOL V7 — MACOS EDITION",
-                FontSize = 20,
-                FontWeight = FontWeight.Bold,
-                Foreground = UiTheme.GoldLight
-            });
-            header.Children.Add(new TextBlock
-            {
-                Text = "Bộ công cụ quản lý, lọc AI, đóng dấu Watermark, web chọn ảnh & cứu ảnh chuyên nghiệp cho Studio.",
-                Foreground = UiTheme.TextMuted,
-                TextWrapping = TextWrapping.Wrap
-            });
-            Grid.SetRow(header, 0);
-            root.Children.Add(header);
+            string archLabel = isMac
+                ? (RuntimeInformation.OSArchitecture == Architecture.Arm64 ? "Apple Silicon" : "Intel Mac")
+                : "macOS Edition";
 
-            var features = new StackPanel { Spacing = 8 };
-            string[] bullets =
+            // 1. Unified macOS Dark Titlebar
+            var trafficLights = new StackPanel
             {
-                "• Quản lý song song ảnh RAW + JPG cho mọi hãng (Nikon NEF, Canon CR3/CR2, Sony ARW, Fuji RAF, DNG, HEIC...).",
-                "• Lọc ảnh thủ công siêu tốc (phím C/X/Mũi tên) và Lọc AI thông minh (phát hiện nhắm mắt, quay mặt, mờ nét, cháy sáng).",
-                "• Tìm ảnh trùng lặp chính xác (dHash/MD5), giữ bản tốt nhất và dọn rác an toàn vào _RAC_TAM hoặc Trash.",
-                "• Đóng dấu Watermark hàng loạt (Logo + Chữ nghiêng lưới + Mã tên ảnh) cực nhanh bằng SkiaSharp.",
-                "• Tạo Web chọn ảnh trực tuyến (LAN nội bộ / Hosting PHP / Google Drive) để khách chọn ảnh tại nhà.",
-                "• Khôi phục ảnh thẻ nhớ SD/CFexpress & Thùng rác theo chế độ Chỉ đọc tuyệt đối (Read-Only)."
+                Orientation = Orientation.Horizontal,
+                Spacing = 8,
+                VerticalAlignment = VerticalAlignment.Center,
+                IsVisible = !isMac
             };
-            foreach (var b in bullets)
+            var btnDotClose = new Button
             {
-                features.Children.Add(new TextBlock
+                Width = 12,
+                Height = 12,
+                Padding = new Thickness(0),
+                CornerRadius = new CornerRadius(6),
+                Background = UiTheme.Brush("#FF5F57"),
+                BorderBrush = UiTheme.Brush("#E0443E"),
+                BorderThickness = new Thickness(0.5),
+                Cursor = new Cursor(StandardCursorType.Hand)
+            };
+            btnDotClose.Click += (_, _) => Close();
+            var btnDotMin = new Button
+            {
+                Width = 12,
+                Height = 12,
+                Padding = new Thickness(0),
+                CornerRadius = new CornerRadius(6),
+                Background = UiTheme.Brush("#FEBC2E"),
+                BorderBrush = UiTheme.Brush("#D89E24"),
+                BorderThickness = new Thickness(0.5),
+                Cursor = new Cursor(StandardCursorType.Hand)
+            };
+            btnDotMin.Click += (_, _) => WindowState = WindowState.Minimized;
+            var dotZoom = new Border
+            {
+                Width = 12,
+                Height = 12,
+                CornerRadius = new CornerRadius(6),
+                Background = UiTheme.Brush("#3A3A3D"),
+                BorderBrush = UiTheme.Brush("#48484D"),
+                BorderThickness = new Thickness(0.5)
+            };
+            trafficLights.Children.Add(btnDotClose);
+            trafficLights.Children.Add(btnDotMin);
+            trafficLights.Children.Add(dotZoom);
+
+            const string applePath = "M18.71,19.5 C17.88,20.74 17,21.95 15.66,21.97 C14.32,22 13.89,21.18 12.37,21.18 C10.84,21.18 10.37,21.95 9.1,22 C7.79,22.05 6.8,20.68 5.96,19.47 C4.25,17 2.94,12.45 4.7,9.39 C5.57,7.87 7.13,6.91 8.82,6.88 C10.1,6.86 11.32,7.75 12.11,7.75 C12.89,7.75 14.37,6.68 15.92,6.84 C16.57,6.87 18.39,7.1 19.56,8.82 C19.47,8.88 17.39,10.1 17.41,12.63 C17.44,15.65 20.06,16.66 20.09,16.67 C20.06,16.74 19.67,18.11 18.71,19.5 Z M13,3.5 C13.73,2.67 14.94,2.04 15.94,2 C16.07,3.17 15.6,4.35 14.9,5.19 C14.21,6.04 13.07,6.7 11.95,6.61 C11.8,5.46 12.36,4.26 13,3.5 Z";
+
+            var titleCenter = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                Spacing = 6,
+                IsHitTestVisible = false,
+                Children =
                 {
-                    Text = b,
-                    Foreground = UiTheme.TextMain,
-                    TextWrapping = TextWrapping.Wrap,
-                    FontSize = 13
+                    new PathIcon { Data = Geometry.Parse(applePath), Width = 11, Height = 11, Foreground = UiTheme.Brush("#A1A1A6"), VerticalAlignment = VerticalAlignment.Center },
+                    new TextBlock { Text = "Nikon Studio Tool V7", FontSize = 12, FontWeight = FontWeight.SemiBold, Foreground = UiTheme.Brush("#C8C8CE"), VerticalAlignment = VerticalAlignment.Center }
+                }
+            };
+
+            var archChip = new Border
+            {
+                Background = UiTheme.Brush("#2C2C30"),
+                BorderBrush = UiTheme.Brush("#3E3E44"),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(9),
+                Padding = new Thickness(8, 2),
+                VerticalAlignment = VerticalAlignment.Center,
+                IsHitTestVisible = false,
+                Child = new TextBlock { Text = archLabel, FontSize = 10, FontWeight = FontWeight.SemiBold, Foreground = UiTheme.Brush("#98989D") }
+            };
+
+            var titleGrid = new Grid
+            {
+                ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"),
+                Margin = new Thickness(14, 0)
+            };
+            Grid.SetColumn(trafficLights, 0);
+            Grid.SetColumn(titleCenter, 1);
+            Grid.SetColumn(archChip, 2);
+            titleGrid.Children.Add(trafficLights);
+            titleGrid.Children.Add(titleCenter);
+            titleGrid.Children.Add(archChip);
+
+            var titleBar = new Border
+            {
+                Height = 36,
+                Background = UiTheme.Brush("#232326"),
+                BorderBrush = UiTheme.Brush("#323236"),
+                BorderThickness = new Thickness(0, 0, 0, 1),
+                Child = titleGrid
+            };
+            titleBar.PointerPressed += (_, e) =>
+            {
+                if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+                    BeginMoveDrag(e);
+            };
+
+            // 2. Centered Apple Pro-App Hero
+            var hero = new StackPanel
+            {
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Spacing = 8,
+                Margin = new Thickness(24, 18, 24, 16)
+            };
+
+            var logoBmp = AvaloniaImageHelper.LoadBitmapFromFile(LicenseService.GetLogoPath("logo_circle.png"), 128)
+                          ?? AvaloniaImageHelper.LoadBitmapFromFile(LicenseService.GetLogoPath("logo1.png"), 128);
+            if (logoBmp != null)
+            {
+                hero.Children.Add(new Border
+                {
+                    Width = 68,
+                    Height = 68,
+                    CornerRadius = new CornerRadius(16),
+                    Background = UiTheme.Brush("#242428"),
+                    BorderBrush = UiTheme.Brush("#3A3A40"),
+                    BorderThickness = new Thickness(1),
+                    Padding = new Thickness(5),
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    Child = new Image { Source = logoBmp, Stretch = Stretch.Uniform }
                 });
             }
 
-            var bodyBorder = new Border
+            hero.Children.Add(new TextBlock
             {
-                Background = UiTheme.BgSidebar,
-                BorderBrush = UiTheme.Border,
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(6),
-                Padding = new Thickness(16),
-                Child = new ScrollViewer { Content = features }
+                Text = "Chào mừng đến với Nikon Studio Tool",
+                FontSize = 20,
+                FontWeight = FontWeight.Bold,
+                Foreground = UiTheme.Brush("#F2F2F7"),
+                HorizontalAlignment = HorizontalAlignment.Center
+            });
+
+            var badgeRow = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Spacing = 8,
+                Children =
+                {
+                    new Border
+                    {
+                        Background = UiTheme.Brush("#1B2A40"),
+                        BorderBrush = UiTheme.Brush("#2D4A73"),
+                        BorderThickness = new Thickness(1),
+                        CornerRadius = new CornerRadius(10),
+                        Padding = new Thickness(10, 3),
+                        Child = new StackPanel
+                        {
+                            Orientation = Orientation.Horizontal,
+                            Spacing = 5,
+                            Children =
+                            {
+                                new PathIcon { Data = Geometry.Parse(applePath), Width = 10, Height = 10, Foreground = UiTheme.Brush("#5AC8FA"), VerticalAlignment = VerticalAlignment.Center },
+                                new TextBlock { Text = $"macOS Edition • v{LicenseService.GetCurrentAppVersion()}", FontSize = 11, FontWeight = FontWeight.SemiBold, Foreground = UiTheme.Brush("#5AC8FA"), VerticalAlignment = VerticalAlignment.Center }
+                            }
+                        }
+                    },
+                    new Border
+                    {
+                        Background = UiTheme.Brush("#28282C"),
+                        BorderBrush = UiTheme.Brush("#3A3A40"),
+                        BorderThickness = new Thickness(1),
+                        CornerRadius = new CornerRadius(10),
+                        Padding = new Thickness(10, 3),
+                        Child = new TextBlock { Text = "Thanh Toan IT • Studio Pro", FontSize = 11, Foreground = UiTheme.Brush("#AEAEB2"), VerticalAlignment = VerticalAlignment.Center }
+                    }
+                }
             };
-            Grid.SetRow(bodyBorder, 1);
-            root.Children.Add(bodyBorder);
+            hero.Children.Add(badgeRow);
+
+            // 3. Clean 2-Column Apple "What's New" Feature Grid
+            var featureItems = new (string IconPath, string AccentHex, string BgTintHex, string Title, string Desc)[]
+            {
+                (
+                    "M21,19 L21,5 C21,3.9 20.1,3 19,3 L5,3 C3.9,3 3,3.9 3,5 L3,19 C3,20.1 3.9,21 5,21 L19,21 C20.1,21 21,20.1 21,19 Z M8.5,13.5 L11,16.51 L14.5,12 L19,18 L5,18 Z",
+                    "#E6B44C", "#2C2416",
+                    "Lọc RAW + JPG đồng bộ",
+                    "Quản lý NEF, CR3, ARW, RAF, DNG, HEIC & lọc siêu tốc bằng phím C / X."
+                ),
+                (
+                    "M12,12 C14.21,12 16,10.21 16,8 C16,5.79 14.21,4 12,4 C9.79,4 8,5.79 8,8 C8,10.21 9.79,12 12,12 Z M12,14 C9.33,14 4,15.34 4,18 L4,20 L20,20 L20,18 C20,15.34 14.67,14 12,14 Z",
+                    "#30D158", "#162A1D",
+                    "Lọc Nét & Khuôn mặt AI",
+                    "Tự động phát hiện ảnh nhắm mắt, quay mặt, trượt nét và cháy sáng."
+                ),
+                (
+                    "M15.5,14 L14.71,14 L14.43,13.73 C15.41,12.59 16,11.11 16,9.5 C16,5.91 13.09,3 9.5,3 C5.91,3 3,5.91 3,9.5 C3,13.09 5.91,16 9.5,16 C11.11,16 12.59,15.41 13.73,14.43 L14,14.71 L14,15.5 L19,20.49 L20.49,19 Z M9.5,14 C7.01,14 5,11.99 5,9.5 C5,7.01 7.01,5 9.5,5 C11.99,5 14,7.01 14,9.5 C14,11.99 11.99,14 9.5,14 Z",
+                    "#0A84FF", "#162436",
+                    "Tìm ảnh trùng & Dọn rác",
+                    "Quét chính xác dHash / MD5, giữ bản tốt nhất và hoàn tác 1 click."
+                ),
+                (
+                    "M18,8 L17,8 L17,6 C17,3.24 14.76,1 12,1 C9.24,1 7,3.24 7,6 L7,8 L6,8 C4.9,8 4,8.9 4,10 L4,20 C4,21.1 4.9,22 6,22 L18,22 C19.1,22 20,21.1 20,20 L20,10 C20,8.9 19.1,8 18,8 Z M12,17 C10.9,17 10,16.1 10,15 C10,13.9 10.9,13 12,13 C13.1,13 14,13.9 14,15 C14,16.1 13.1,17 12,17 Z M9,8 L9,6 C9,4.34 10.34,3 12,3 C13.66,3 15,4.34 15,6 L15,8 Z",
+                    "#5AC8FA", "#162A34",
+                    "Đóng dấu Watermark",
+                    "Chèn logo, chữ lưới nghiêng & mã tên ảnh hàng loạt bằng SkiaSharp."
+                ),
+                (
+                    "M3.9,12 C3.9,10.29 5.29,8.9 7,8.9 L11,8.9 L11,7 L7,7 C4.24,7 2,9.24 2,12 C2,14.76 4.24,17 7,17 L11,17 L11,15.1 L7,15.1 C5.29,15.1 3.9,13.71 3.9,12 Z M8,13 L16,13 L16,11 L8,11 Z M17,7 L13,7 L13,8.9 L17,8.9 C18.71,8.9 20.1,10.29 20.1,12 C20.1,13.71 18.71,15.1 17,15.1 L13,15.1 L13,17 L17,17 C19.76,17 22,14.76 22,12 C22,9.24 19.76,7 17,7 Z",
+                    "#64D2FF", "#182838",
+                    "Web chọn ảnh khách hàng",
+                    "Tạo album Online hoặc mạng LAN gửi khách chọn & tự gom cặp RAW."
+                ),
+                (
+                    "M13,3 C8.03,3 4,7.03 4,12 L1,12 L4.89,15.89 L4.96,16.03 L9,12 L6,12 C6,8.13 9.13,5 13,5 C16.87,5 20,8.13 20,12 C20,15.87 16.87,19 13,19 C11.07,19 9.32,18.21 8.06,16.94 L6.64,18.36 C8.27,19.99 10.51,21 13,21 C17.97,21 22,16.97 22,12 C22,7.03 17.97,3 13,3 Z M12,8 L12,13 L16.28,15.54 L17,14.33 L13.5,12.25 L13.5,8 Z",
+                    "#FF9F0A", "#2D2214",
+                    "Cứu ảnh thẻ nhớ an toàn",
+                    "Quét khôi phục thẻ SD / CFexpress & Trash theo chế độ Chỉ đọc."
+                )
+            };
+
+            var featureGrid = new UniformGrid
+            {
+                Columns = 2,
+                Margin = new Thickness(20, 0, 20, 14)
+            };
+
+            foreach (var item in featureItems)
+            {
+                var iconBox = new Border
+                {
+                    Width = 34,
+                    Height = 34,
+                    CornerRadius = new CornerRadius(8),
+                    Background = UiTheme.Brush(item.BgTintHex),
+                    BorderBrush = UiTheme.Brush("#38383E"),
+                    BorderThickness = new Thickness(1),
+                    VerticalAlignment = VerticalAlignment.Top,
+                    Margin = new Thickness(0, 1, 11, 0),
+                    Child = new PathIcon
+                    {
+                        Data = Geometry.Parse(item.IconPath),
+                        Width = 16,
+                        Height = 16,
+                        Foreground = UiTheme.Brush(item.AccentHex),
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        VerticalAlignment = VerticalAlignment.Center
+                    }
+                };
+
+                var textStack = new StackPanel
+                {
+                    Spacing = 2,
+                    Children =
+                    {
+                        new TextBlock
+                        {
+                            Text = item.Title,
+                            FontSize = 12.5,
+                            FontWeight = FontWeight.SemiBold,
+                            Foreground = UiTheme.Brush("#F2F2F7")
+                        },
+                        new TextBlock
+                        {
+                            Text = item.Desc,
+                            FontSize = 11.2,
+                            Foreground = UiTheme.Brush("#98989D"),
+                            TextWrapping = TextWrapping.Wrap,
+                            LineHeight = 16
+                        }
+                    }
+                };
+
+                var tileGrid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
+                Grid.SetColumn(iconBox, 0);
+                Grid.SetColumn(textStack, 1);
+                tileGrid.Children.Add(iconBox);
+                tileGrid.Children.Add(textStack);
+
+                featureGrid.Children.Add(new Border
+                {
+                    Background = UiTheme.Brush("#252529"),
+                    BorderBrush = UiTheme.Brush("#34343A"),
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(10),
+                    Padding = new Thickness(12, 10),
+                    Margin = new Thickness(5),
+                    Child = tileGrid
+                });
+            }
+
+            // 4. Bottom macOS Sheet Footer
+            var shortcutHint = new TextBlock
+            {
+                Text = "Phím tắt macOS:  ⌘O Mở thư mục  •  ⌘R Làm mới  •  ⌘, Cài đặt",
+                FontSize = 11.5,
+                Foreground = UiTheme.Brush("#8E8E93"),
+                VerticalAlignment = VerticalAlignment.Center
+            };
 
             var btnStart = new Button
             {
-                Content = "Bắt đầu sử dụng ngay",
-                HorizontalAlignment = HorizontalAlignment.Right,
-                Margin = new Thickness(0, 16, 0, 0),
-                Padding = new Thickness(20, 8)
+                Content = "Tiếp tục",
+                MinWidth = 128,
+                Padding = new Thickness(22, 8),
+                CornerRadius = new CornerRadius(8),
+                FontSize = 13,
+                FontWeight = FontWeight.SemiBold,
+                HorizontalAlignment = HorizontalAlignment.Right
             };
-            btnStart.Classes.Add("gold");
+            btnStart.Classes.Add("blue");
             btnStart.Click += (_, _) => Close();
-            Grid.SetRow(btnStart, 2);
-            root.Children.Add(btnStart);
 
-            Content = root;
+            var footerGrid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+            Grid.SetColumn(shortcutHint, 0);
+            Grid.SetColumn(btnStart, 1);
+            footerGrid.Children.Add(shortcutHint);
+            footerGrid.Children.Add(btnStart);
+
+            var footer = new Border
+            {
+                Background = UiTheme.Brush("#232326"),
+                BorderBrush = UiTheme.Brush("#323236"),
+                BorderThickness = new Thickness(0, 1, 0, 0),
+                Padding = new Thickness(24, 12),
+                Child = footerGrid
+            };
+
+            var root = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto") };
+            Grid.SetRow(titleBar, 0);
+            Grid.SetRow(hero, 1);
+            var bodyScroll = new ScrollViewer { Content = featureGrid };
+            Grid.SetRow(bodyScroll, 2);
+            Grid.SetRow(footer, 3);
+            root.Children.Add(titleBar);
+            root.Children.Add(hero);
+            root.Children.Add(bodyScroll);
+            root.Children.Add(footer);
+
+            Content = new Border
+            {
+                Background = UiTheme.Brush("#1C1C1E"),
+                BorderBrush = UiTheme.Brush("#38383D"),
+                BorderThickness = new Thickness(1),
+                Child = root
+            };
+
+            KeyDown += (_, e) => { if (e.Key == Key.Escape || e.Key == Key.Enter) Close(); };
         }
     }
 

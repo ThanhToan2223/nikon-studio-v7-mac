@@ -19,9 +19,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="NikonToolV7.Core\**" />
-    <EmbeddedResource Remove="NikonToolV7.Core\**" />
-    <None Remove="NikonToolV7.Core\**" />
+    <Compile Remove="NikonToolV7.Core\**;dist\**" />
+    <EmbeddedResource Remove="NikonToolV7.Core\**;dist\**" />
+    <None Remove="NikonToolV7.Core\**;dist\**" />
+    <AvaloniaXaml Remove="dist\**" />
+    <AvaloniaResource Remove="dist\**" />
   </ItemGroup>
 
   <ItemGroup>

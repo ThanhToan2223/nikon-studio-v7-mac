@@ -531,9 +531,13 @@ namespace AIPhotoManagerPro.Services
                 using var response = await _httpClient.PostAsync(ApiEndpointUrl, formContent);
                 string resData = await response.Content.ReadAsStringAsync();
 
-                if (!response.IsSuccessStatusCode ||
-                    string.IsNullOrWhiteSpace(resData) ||
-                    resData.TrimStart().StartsWith("<", StringComparison.Ordinal))
+                // Chỉ coi là lỗi mạng/Cloudflare khi server trả về trang HTML, body rỗng, hoặc lỗi 5xx.
+                // Với HTTP 400/403/404 có thân JSON hợp lệ từ api_key.php (ví dụ: hết lượt thiết bị, khóa key, sai key),
+                // cần đọc JSON để hiển thị đúng thông báo tiếng Việt cho người dùng!
+                string trimmedBody = resData.TrimStart();
+                if (string.IsNullOrWhiteSpace(trimmedBody) ||
+                    trimmedBody.StartsWith("<", StringComparison.Ordinal) ||
+                    (int)response.StatusCode >= 500)
                 {
                     return new LicenseValidationResult
                     {
@@ -630,6 +634,18 @@ namespace AIPhotoManagerPro.Services
                             Message = "Xác thực thành công.",
                             ExpiryDate = expiry,
                             UserName = user,
+                            LicenseKey = keyCode
+                        };
+                    }
+
+                    if (!response.IsSuccessStatusCode &&
+                        resStrip != "BANNED" && resStrip != "KEY_LOCKED" &&
+                        resStrip != "KEY_EXPIRED" && resStrip != "LIMIT_REACHED" && resStrip != "INVALID_KEY")
+                    {
+                        return new LicenseValidationResult
+                        {
+                            Status = "CONN_ERROR",
+                            Message = $"Máy chủ xác thực tạm thời phản hồi lỗi HTTP {(int)response.StatusCode}.",
                             LicenseKey = keyCode
                         };
                     }

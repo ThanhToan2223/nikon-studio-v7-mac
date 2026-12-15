@@ -148,6 +148,10 @@ namespace AIPhotoManagerPro.Services
             {
                 string p1 = Path.Combine(baseDir, "onnx", fileName);
                 if (File.Exists(p1)) return p1;
+
+                // Inside macOS .app bundle: Contents/MacOS/../Resources/onnx/
+                string pMacRes = Path.GetFullPath(Path.Combine(baseDir, "..", "Resources", "onnx", fileName));
+                if (File.Exists(pMacRes)) return pMacRes;
             }
 
             string p2 = Path.Combine(Directory.GetCurrentDirectory(), "onnx", fileName);

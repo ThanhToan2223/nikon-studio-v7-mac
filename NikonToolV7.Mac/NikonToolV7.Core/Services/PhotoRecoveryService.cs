@@ -483,7 +483,7 @@ namespace AIPhotoManagerPro.Services
 
                 string normalizedFolderFilter = string.IsNullOrWhiteSpace(folderPathFilter)
                     ? ""
-                    : folderPathFilter.TrimEnd('\\') + "\\";
+                    : folderPathFilter.TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
 
                 int totalChecked = 0;
 
@@ -559,8 +559,8 @@ namespace AIPhotoManagerPro.Services
                                 // Case B: Deleted item is an entire FOLDER containing images!
                                 else if (Directory.Exists(rPath))
                                 {
-                                    string rFolderBase = rPath.TrimEnd('\\') + "\\";
-                                    string origFolderBase = origPath.TrimEnd('\\') + "\\";
+                                    string rFolderBase = rPath.TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
+                                    string origFolderBase = origPath.TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
 
                                     IEnumerable<string> innerFiles;
                                     try { innerFiles = Directory.EnumerateFiles(rPath, "*.*", SearchOption.AllDirectories); }
@@ -826,9 +826,9 @@ namespace AIPhotoManagerPro.Services
                 // 3. Reconstruct original folder paths & filter + build lightweight thumbnails
                 string normalizedFolderFilter = string.IsNullOrWhiteSpace(folderPathFilter)
                     ? ""
-                    : folderPathFilter.TrimEnd('\\') + "\\";
+                    : folderPathFilter.TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
 
-                string driveRootClean = drive.RootPath.TrimEnd('\\');
+                string driveRootClean = drive.RootPath.TrimEnd('\\', '/');
                 int processed = 0;
 
                 foreach (var c in candidates)
@@ -1188,7 +1188,8 @@ namespace AIPhotoManagerPro.Services
             }
 
             parts.Reverse();
-            return driveRootClean + "\\" + string.Join("\\", parts);
+            char sep = Path.DirectorySeparatorChar;
+            return driveRootClean + sep + string.Join(sep, parts);
         }
 
         private static byte[] ReadMftBytes(FileStream volStream, List<DataRunExtent>? runs, byte[]? resident, long fileSize, long maxPreviewBytes = 0)
@@ -1255,8 +1256,8 @@ namespace AIPhotoManagerPro.Services
 
             string normalizedFolderFilter = string.IsNullOrWhiteSpace(folderPathFilter)
                 ? ""
-                : folderPathFilter.TrimEnd('\\') + "\\";
-            string driveRootClean = drive.RootPath.TrimEnd('\\');
+                : folderPathFilter.TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
+            string driveRootClean = drive.RootPath.TrimEnd('\\', '/');
 
             var visitedDirClusters = new HashSet<uint>();
             var dirQueue = new Queue<(uint StartCluster, string PathPrefix, bool ParentDeleted, bool NoFatChain, long DirSize)>();
@@ -1353,7 +1354,7 @@ namespace AIPhotoManagerPro.Services
                     e += secCount;
 
                     if (string.IsNullOrWhiteSpace(fileName) || fileName is "." or "..") continue;
-                    string fullPath = dirPath + "\\" + fileName;
+                    string fullPath = dirPath + Path.DirectorySeparatorChar + fileName;
 
                     if (isSubDir)
                     {
@@ -1480,8 +1481,8 @@ namespace AIPhotoManagerPro.Services
 
             string normalizedFolderFilter = string.IsNullOrWhiteSpace(folderPathFilter)
                 ? ""
-                : folderPathFilter.TrimEnd('\\') + "\\";
-            string driveRootClean = drive.RootPath.TrimEnd('\\');
+                : folderPathFilter.TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
+            string driveRootClean = drive.RootPath.TrimEnd('\\', '/');
 
             var visited = new HashSet<uint>();
             var queue = new Queue<(uint StartCluster, string PathPrefix, bool ParentDeleted)>();
@@ -1555,7 +1556,7 @@ namespace AIPhotoManagerPro.Services
                     ushort modDateRaw = BitConverter.ToUInt16(dirBuf, off + 24);
                     DateTime? modTime = DecodeDosDateTime(((uint)modDateRaw << 16) | modTimeRaw);
 
-                    string fullPath = dirPath + "\\" + fileName;
+                    string fullPath = dirPath + Path.DirectorySeparatorChar + fileName;
                     if (isSubDir)
                     {
                         if (firstCluster >= 2)
@@ -2760,7 +2761,7 @@ namespace AIPhotoManagerPro.Services
                 int fail = 0;
                 var errors = new List<string>();
 
-                string destRoot = (Path.GetPathRoot(destinationFolder) ?? "").TrimEnd('\\').ToUpperInvariant();
+                string destRoot = (Path.GetPathRoot(destinationFolder) ?? "").TrimEnd('\\', '/').ToUpperInvariant();
                 var openVolumes = new Dictionary<string, FileStream>(StringComparer.OrdinalIgnoreCase);
 
                 FileStream GetOrOpenVolume(string volumePath)
@@ -2784,7 +2785,7 @@ namespace AIPhotoManagerPro.Services
                         string? createdFilePath = null;
                         try
                         {
-                            string srcRoot = item.SourceDrive.TrimEnd('\\').ToUpperInvariant();
+                            string srcRoot = item.SourceDrive.TrimEnd('\\', '/').ToUpperInvariant();
                             if (!allowSameDriveOverride &&
                                 item.SourceType != RecoverySourceType.RecycleBin &&
                                 !string.IsNullOrEmpty(srcRoot) && srcRoot == destRoot)
