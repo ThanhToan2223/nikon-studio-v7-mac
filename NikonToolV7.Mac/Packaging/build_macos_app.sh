@@ -92,8 +92,8 @@ else
   echo "  -> Ký Ad-hoc toàn bộ thư viện .dylib & file thực thi..."
 fi
 
-# Ký từng thư viện .dylib / .so trước, rồi ký file chạy chính, cuối cùng ký gói .app
-find "$APP_BUNDLE" -type f \( -name "*.dylib" -o -name "*.so" \) -print0 | while IFS= read -r -d '' lib; do
+# Ký từng thư viện .dylib / .so / .dll / createdump trong Contents/MacOS trước, rồi ký file chạy chính, cuối cùng ký gói .app
+find "$APP_BUNDLE" -type f \( -name "*.dylib" -o -name "*.so" -o -name "*.dll" -o -name "createdump" \) -print0 | while IFS= read -r -d '' lib; do
   codesign "${SIGN_FLAGS[@]}" "$lib"
 done
 codesign "${SIGN_FLAGS[@]}" "$APP_BUNDLE/Contents/MacOS/$EXEC_NAME"
